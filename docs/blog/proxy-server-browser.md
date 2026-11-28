@@ -47,6 +47,7 @@ Girici moves most of the work into the browser. As [how it works](/guide/how-it-
 | --- | --- | --- |
 | Setup on the device | Proxy address in browser or system settings | None, open a URL |
 | Covers | All browser traffic | Only pages opened through it |
+| What the site sees | The proxy IP, not your real IP address | The proxy IP, not your real IP address |
 | Sees HTTPS content | No, only host names (unless it intercepts TLS) | Yes, all of it |
 | Breaks sites | Rarely | Sometimes; it rewrites them |
 | Voice and video calls | Work if the protocol is supported | Girici turns WebRTC off so calls cannot bypass it |
@@ -54,6 +55,8 @@ Girici moves most of the work into the browser. As [how it works](/guide/how-it-
 ## Which one to use
 
 If you can change the settings on the device and want everything to go through one exit, use a proxy server (or a VPN). If you want to reach sites through a server from any browser without configuring it, a web proxy fits, and running your own means the only operator who can see the traffic is you. [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted) covers that trade-off, and the [deploy page](/deploy/) has the ways to run Girici.
+
+On public Wi-Fi, a web proxy served over HTTPS means the network only sees that you connect to the proxy, not which sites you open through it. A free proxy run by someone else is a different matter: its operator sees your traffic, all of it in the case of a web proxy, so do not log in to anything through one.
 
 ## FAQ
 
