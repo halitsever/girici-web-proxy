@@ -235,11 +235,11 @@ export default defineConfig({
     return head;
   },
   markdown: {
-    /** Semrush counts the zero-width space in heading permalinks as an empty anchor; aria-label already names the link. */
+    /** Semrush flags a link with neither text nor a child element, so permalinks get an empty icon span; aria-label names them. */
     config: (md) => {
       const html = md.renderer.rules.html_inline!;
       md.renderer.rules.html_inline = (tokens, i, ...rest) =>
-        tokens[i].meta?.isPermalinkSymbol ? "" : html(tokens, i, ...rest);
+        tokens[i].meta?.isPermalinkSymbol ? '<span class="anchor-icon"></span>' : html(tokens, i, ...rest);
     },
   },
 
