@@ -76,5 +76,6 @@ In testing, search, watch pages, comments, Shorts and embeds work, and videos an
 
 - [Proxy server vs a proxy in the browser: how web proxies work](/blog/proxy-server-browser)
 - [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted)
+- [Proxyium alternatives, and what each one logs](/blog/proxyium-alternative)
 - [How to create your own web proxy server with Docker](/blog/create-web-proxy-server-docker)
 - [All posts](/blog/)
