@@ -26,7 +26,7 @@ What differs between proxies is what the operator *does* with it, and how much o
 
 **Things to weigh:**
 
-- **Logging.** You depend on the operator's policy, which you cannot verify.
+- **Logging.** You depend on the operator's policy, which you cannot verify. The policies differ a lot: one says 14 days, several say 60, one says no logs at all. [Proxyium alternatives, and what each one logs](/blog/proxyium-alternative) compares six of them.
 - **Ads and injected scripts.** A proxy that rewrites pages can add its own content to them, such as ads or tracking scripts.
 - **Cookies and sign-ins.** Anything you sign in to through the proxy passes through its server.
 - **Shared IPs.** Many users share a few exit addresses, which sites often challenge or block.
@@ -79,7 +79,7 @@ A server that runs Docker, a domain with HTTPS, and your time for updates. Giric
 ## Related posts
 
 - [Proxy server vs a proxy in the browser: how web proxies work](/blog/proxy-server-browser)
-- [Running your own web proxy instead of Proxyium](/blog/proxyium-alternative)
+- [Proxyium alternatives, and what each one logs](/blog/proxyium-alternative)
 - [How to create your own web proxy server with Docker](/blog/create-web-proxy-server-docker)
 - [VPN or proxy: which traffic each covers, and who can still see it](/blog/vpn-vs-proxy)
 - [All posts](/blog/)

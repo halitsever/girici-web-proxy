@@ -20,9 +20,9 @@ Why YouTube videos stop after about a minute behind most web proxies, and how Gi
 
 Error 1033 means Cloudflare found no healthy cloudflared connector for your hostname. How to check the tunnel's status, fix each case, and tell it from a 502.
 
-## [Running your own web proxy instead of Proxyium](/blog/proxyium-alternative)
+## [Proxyium alternatives, and what each one logs](/blog/proxyium-alternative)
 
-What Proxyium says about itself, what any public web proxy can see by design, and how to run your own web proxy with Docker so that the operator is you.
+Proxyium alternatives checked on their own pages: ProxySite, CroxyProxy, BlockAway, hide.me, ProxFree and 4everproxy, what each logs, and a self-hosted one.
 
 ## [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted)
 

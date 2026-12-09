@@ -74,5 +74,6 @@ On HTTPS sites through a forward proxy or a VPN, no, unless it intercepts TLS wi
 
 - [Which side is the proxy on? Forward and reverse proxies explained](/blog/forward-proxy-vs-reverse-proxy)
 - [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted)
+- [Proxyium alternatives, and what each one logs](/blog/proxyium-alternative)
 - [An SSH SOCKS5 proxy, and why socks5h matters](/blog/ssh-socks5-proxy)
 - [All posts](/blog/)

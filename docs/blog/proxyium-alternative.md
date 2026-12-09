@@ -1,33 +1,70 @@
 ---
-title: "Proxyium Alternative: Run Your Own Web Proxy"
+title: "Proxyium Alternatives: 6 Free Web Proxies and a Self-Hosted One"
 titleTemplate: false
-description: "What Proxyium says about itself, what any public web proxy can see by design, and how to run your own web proxy with Docker so that the operator is you."
-headline: "Running your own web proxy instead of Proxyium"
+description: "Proxyium alternatives checked on their own pages: ProxySite, CroxyProxy, BlockAway, hide.me, ProxFree and 4everproxy, what each logs, and a self-hosted one."
+headline: "Proxyium alternatives, and what each one logs"
 date: "2026-11-28"
-keyword: "proxyium free web proxy"
-faq: [{"q": "Is Proxyium free?", "a": "Its home page says it is absolutely free and offers servers in Poland/France, the United States and Singapore."}, {"q": "Can a web proxy operator see my passwords?", "a": "Yes, any web proxy can. It fetches the site on its own server, so it can read what you type, including passwords and cookies."}]
+updated: "2026-12-08"
+keyword: "proxyium alternative"
+faq: [{"q": "What is a good Proxyium alternative?", "a": "ProxySite, CroxyProxy, BlockAway, hide.me's free proxy, ProxFree and 4everproxy all work the same way as Proxyium. They differ in server locations and in what their privacy policies say they log. If you want an operator you know, run your own web proxy, such as Girici."}, {"q": "Is Proxyium free?", "a": "Its home page says it is absolutely free and offers servers in Poland/France, the United States and Singapore."}, {"q": "Does Proxyium keep logs?", "a": "Its privacy policy says its log files record IP addresses, browser type, ISP and timestamps, and that it aims to keep what law enforcement inquiries need for 60 days from the date of access."}, {"q": "Can a web proxy operator see my passwords?", "a": "Yes, any web proxy can. It fetches the site on its own server, so it can read what you type, including passwords and cookies."}]
 ---
 
-# Running your own web proxy instead of Proxyium
+# Proxyium alternatives, and what each one logs
 
-<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time></p>
+<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time>, updated <time datetime="2026-12-08">8 December 2026</time></p>
 
-<p class="lead">Proxyium is a free public web proxy: you open its site, enter an address and browse through its servers. It is convenient, and like every web proxy, its operator can see what passes through. If that matters for what you browse, the alternative is a web proxy you run yourself.</p>
+<p class="lead">The free web proxies closest to Proxyium are ProxySite, CroxyProxy, BlockAway, hide.me's free proxy, ProxFree and 4everproxy. They all work the same way: you paste an address and their server fetches the page for you. What sets them apart is where their servers are and what their privacy policies say they log. If you would rather know the operator, the other alternative is a web proxy you run yourself.</p>
+
+## Proxyium alternatives at a glance
+
+Everything in this table comes from each service's home page and privacy policy, read on 8 December 2026. A policy is what the operator says; nobody outside can check it.
+
+| Web proxy | Locations offered | What the privacy policy says about logs |
+| --- | --- | --- |
+| Proxyium | Poland/France, United States, Singapore | IP address, browser, ISP and timestamps; aims to keep what law enforcement needs for 60 days |
+| ProxySite | US and EU servers (20 of each in the menu) | Proxy traffic logs kept 14 days against abuse, then deleted |
+| CroxyProxy | No choice on the home page | Same wording as Proxyium: 60 days |
+| BlockAway | Europe and USA | Same wording as Proxyium: 60 days |
+| hide.me free proxy | Germany, Netherlands, Finland | The policy covers the VPN's no-logs rules and has no section on the web proxy |
+| ProxFree | Exit IPs in Ireland, Canada and two US cities | Logs your IP address and the sites you visit |
+| 4everproxy | 10 servers in Europe, North America, Asia and Australia, plus a separate exit IP choice | No logs of browsing history or URLs visited; may use third-party advertising partners on the proxy |
+| Girici (self-hosted) | Wherever your server is | Whatever you configure; by default no target URLs, cookies or tokens |
 
 ## What Proxyium says about itself
 
-From Proxyium's home page, checked on 28 November 2026:
+From Proxyium's home page:
 
 - It calls itself a "free web proxy" for browsing "fast & anonymously" and says it "is absolutely free".
-- It offers three server locations: Poland/France, the United States and Singapore.
-- It says "all your traffic is encrypted" and that sites are served over SSL "even the ones that don't have SSL by default".
-- It says it supports popular sites such as YouTube, Google, Facebook and Twitter, and has "no download limit".
+- It offers three server locations: Poland/France (marked fast), the United States and Singapore (both marked slow).
+- It says "all your traffic is encrypted" and that it supports popular sites such as YouTube, Google, Facebook and Twitter.
 
-The home page links to a privacy policy and usage policies but does not state on the page what is logged or kept. Read those pages before you rely on it.
+Its privacy policy says the log files record IP addresses, browser type, ISP, date and time stamps and referring pages, and that the goal is to keep only what is needed for legitimate law enforcement inquiries, for 60 days from the date of access.
+
+## The alternatives, one by one
+
+### ProxySite
+
+ProxySite.com lists 20 US and 20 EU servers in its server menu and says it passes every page back over SSL, even sites without it. Of the policies here, it gives the plainest retention rule: logs of traffic through the proxy are kept for 14 days to catch abuse and then deleted automatically. It also sells a premium VPN, which its policy says is not logged.
+
+### CroxyProxy and BlockAway
+
+CroxyProxy shows up in nearly every list of Proxyium alternatives, and it has a browser extension and YouTube support. BlockAway looks like a separate site, but the two share a page layout, a privacy policy word for word, and on 8 December 2026 the same server IP in the footer. Proxyium's privacy policy uses that same logging paragraph. Picking one of these three over another changes the logo more than the policy. Both CroxyProxy and BlockAway have a free basic version and a paid premium tier.
+
+### hide.me free proxy
+
+hide.me is a VPN company, and its free web proxy lets you choose Germany, the Netherlands or Finland. It has options to block cookies, encrypt the URL or the page, and remove scripts or objects. Its privacy policy is detailed about the VPN: no logs of browsing or sessions, and a troubleshooting log erased every few hours. It does not have a separate part on the web proxy, so ask them before you assume the same rules apply.
+
+### ProxFree
+
+ProxFree picks a web server near you and lets you choose where your exit IP appears: Dublin, Montreal, Lenexa (Kansas) or Los Angeles. It can strip cookies, scripts, the referer and the user agent. Its privacy policy is the most direct about logging: "We log your IP address and the websites you visit through our service", and it may pass those logs to your ISP or to law enforcement after a terms violation.
+
+### 4everproxy
+
+4everproxy has the widest choice: ten web servers in Europe, North America, Singapore and Australia, and a separate exit IP list that includes Tor. Its privacy policy says the web proxy keeps no logs of browsing history, destinations or URLs visited. The same policy says it may use third-party advertising partners on the website and the web proxy. It also sells a VPN, from $3.95 a month on a two-year plan.
 
 ## What any public web proxy can see
 
-This part is not about Proxyium in particular. It follows from how web proxies work. The proxy fetches each site on its own server, so the encrypted connection to the real site ends there. "Encrypted" in a web proxy means encrypted between you and the proxy, and between the proxy and the site, with the proxy in the middle able to read both sides.
+This part is not about any one service. It follows from how web proxies work. The proxy fetches each site on its own server, so the encrypted connection to the real site ends there. "Encrypted" in a web proxy means encrypted between you and the proxy, and between the proxy and the site, with the proxy in the middle able to read both sides.
 
 Girici's [threat model](/guide/threat-model) lists what an operator can see, and it applies to every web proxy:
 
@@ -35,7 +72,7 @@ Girici's [threat model](/guide/threat-model) lists what an operator can see, and
 - cookies, passwords typed into proxied sites, and tokens
 - WebSocket messages
 
-So: do not sign in to important accounts through a proxy whose operator you do not know.
+A no-logs promise covers what the operator keeps, not what passes through. So do not sign in to important accounts through a proxy whose operator you do not know.
 
 ## The self-hosted alternative
 
@@ -46,7 +83,7 @@ docker run -d --name girici -p 3000:3000 -v girici_data:/data halitsever/girici-
 docker logs girici 2>&1 | grep "setup code"
 ```
 
-Open `http://localhost:3000`, enter the setup code and create the admin account. For use from other devices it needs HTTPS, which the [deploy page](/deploy/) sets up with Caddy, Cloudflare Tunnel or a cloud platform.
+Open `http://localhost:3000`, enter the setup code and create the admin account. For use from other devices it needs HTTPS, which the [deploy page](/deploy/) sets up with Caddy, Cloudflare Tunnel or a cloud platform. [How to create your own web proxy server with Docker](/blog/create-web-proxy-server-docker) walks through it step by step.
 
 What you get by default:
 
@@ -66,9 +103,17 @@ What you get by default:
 
 ## FAQ
 
+### What is a good Proxyium alternative?
+
+ProxySite, CroxyProxy, BlockAway, hide.me's free proxy, ProxFree and 4everproxy all work the same way as Proxyium. They differ in server locations and in what their privacy policies say they log. If you want an operator you know, run your own web proxy, such as Girici.
+
 ### Is Proxyium free?
 
 Its home page says it is absolutely free and offers servers in Poland/France, the United States and Singapore.
+
+### Does Proxyium keep logs?
+
+Its privacy policy says its log files record IP addresses, browser type, ISP and timestamps, and that it aims to keep what law enforcement inquiries need for 60 days from the date of access.
 
 ### Can a web proxy operator see my passwords?
 

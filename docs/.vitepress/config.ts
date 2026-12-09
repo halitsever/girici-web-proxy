@@ -43,7 +43,7 @@ function pageJsonLd(fm: Record<string, any>, url: string, title: string, pageDes
         url,
         mainEntityOfPage: url,
         datePublished: fm.date,
-        dateModified: fm.date,
+        dateModified: fm.updated ?? fm.date,
         inLanguage: "en",
         image: `${siteUrl}og.png`,
         keywords: fm.keyword,
@@ -107,7 +107,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: "Proxy server vs web proxy", link: "/blog/proxy-server-browser" },
       { text: "YouTube through a web proxy", link: "/blog/youtube-web-proxy" },
       { text: "Cloudflare Tunnel error 1033", link: "/blog/cloudflare-tunnel-error-1033" },
-      { text: "Proxyium alternative", link: "/blog/proxyium-alternative" },
+      { text: "Proxyium alternatives", link: "/blog/proxyium-alternative" },
       { text: "Free web proxies vs self-hosted", link: "/blog/free-online-web-proxy-vs-self-hosted" },
       { text: "Cloudflare Tunnel and WebSockets", link: "/blog/cloudflare-tunnel-websocket" },
       { text: "Create a web proxy with Docker", link: "/blog/create-web-proxy-server-docker" },
@@ -226,6 +226,7 @@ export default defineConfig({
       ["meta", { property: "og:description", content: pageDescription }],
     ];
     if (fm.date) head.push(["meta", { property: "article:published_time", content: fm.date }]);
+    if (fm.updated) head.push(["meta", { property: "article:modified_time", content: fm.updated }]);
     if (fm.date || fm.faq)
       head.push([
         "script",
