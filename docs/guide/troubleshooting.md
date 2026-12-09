@@ -61,6 +61,11 @@ SSH tunnel to `localhost`.
 The CDN rewrites or minifies JavaScript under `/_g/`, and Girici refuses its page script when the bytes change. Turn
 off minification, Rocket Loader and similar features for `/_g/*`, and purge the CDN cache.
 
+### Cloudflare shows error 1033
+
+Cloudflare cannot find a running `cloudflared` for the tunnel, so the request never reaches Girici. Check the tunnel's
+status and the hostname's DNS record as in [Cloudflare Tunnel error 1033](/blog/cloudflare-tunnel-error-1033).
+
 ### A page is blank or half-broken
 
 Try in this order:
