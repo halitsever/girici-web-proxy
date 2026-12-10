@@ -31,6 +31,12 @@ const jsonLd = {
   ],
 };
 
+/** Blog posts carry their own cover from docs/public/blog/covers, every other page the site card. */
+function coverOf(url: string) {
+  const slug = url.match(/\/blog\/([^/]+?)(?:\.html)?$/)?.[1];
+  return slug ? `${siteUrl}blog/covers/${slug}.jpg` : `${siteUrl}og.png`;
+}
+
 /** BlogPosting and breadcrumbs for posts, FAQPage wherever the page shows an FAQ. */
 function pageJsonLd(fm: Record<string, any>, url: string, title: string, pageDescription: string) {
   const graph: object[] = [];
@@ -45,7 +51,7 @@ function pageJsonLd(fm: Record<string, any>, url: string, title: string, pageDes
         datePublished: fm.date,
         dateModified: fm.updated ?? fm.date,
         inLanguage: "en",
-        image: `${siteUrl}og.png`,
+        image: coverOf(url),
         keywords: fm.keyword,
         author: person,
         publisher: person,
@@ -206,11 +212,7 @@ export default defineConfig({
     ["meta", { name: "theme-color", content: "#0A0F1E" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: "Girici" }],
-    ["meta", { property: "og:image", content: `${siteUrl}og.png` }],
-    ["meta", { property: "og:image:width", content: "1280" }],
-    ["meta", { property: "og:image:height", content: "640" }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
-    ["meta", { name: "twitter:image", content: `${siteUrl}og.png` }],
     ["script", { type: "application/ld+json" }, JSON.stringify(jsonLd)],
   ],
   sitemap: { hostname: siteUrl },
@@ -224,6 +226,10 @@ export default defineConfig({
       ["meta", { property: "og:url", content: url }],
       ["meta", { property: "og:title", content: title }],
       ["meta", { property: "og:description", content: pageDescription }],
+      ["meta", { property: "og:image", content: coverOf(url) }],
+      ["meta", { property: "og:image:width", content: "1280" }],
+      ["meta", { property: "og:image:height", content: coverOf(url).endsWith(".jpg") ? "720" : "640" }],
+      ["meta", { name: "twitter:image", content: coverOf(url) }],
     ];
     if (fm.date) head.push(["meta", { property: "article:published_time", content: fm.date }]);
     if (fm.updated) head.push(["meta", { property: "article:modified_time", content: fm.updated }]);
