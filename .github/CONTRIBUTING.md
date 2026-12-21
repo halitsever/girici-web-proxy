@@ -27,13 +27,15 @@ The repository is an npm workspace with three packages:
 Run the full check suite; CI runs the same commands and must pass.
 
 ```bash
+npm run format:check # prettier; npm run format fixes it
 npm run lint         # eslint, zero warnings allowed
 npm run typecheck    # tsc / vue-tsc across every package
 npm test             # vitest unit and integration tests
 npm run build        # production build of all packages
 ```
 
-End-to-end tests live under `e2e/` and run with `npm run test:e2e` (Playwright).
+End-to-end tests live under `e2e/` and run with `npm run test:e2e` (Playwright). Install the browsers once
+with `npx playwright install --with-deps chromium firefox webkit`.
 
 ## Conventions
 
