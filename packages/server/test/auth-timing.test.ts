@@ -9,11 +9,11 @@ vi.mock("../src/auth/password.ts", async (importOriginal) => {
 });
 
 describe("AuthStore login timing", () => {
-  it("runs scrypt for an unknown username too", () => {
+  it("runs scrypt for an unknown username too", async () => {
     const store = new AuthStore(openDb(":memory:"));
     store.createAdmin({ username: "halit", name: "Halit", email: "h@h.h", password: "pw-123456" });
     vi.mocked(verifyPassword).mockClear();
-    expect(store.verifyLogin("nobody", "x-123456")).toBeNull();
+    expect(await store.verifyLogin("nobody", "x-123456")).toBeNull();
     expect(verifyPassword).toHaveBeenCalledTimes(1);
   });
 });

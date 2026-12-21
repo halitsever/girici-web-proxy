@@ -74,24 +74,24 @@ export class AuthStore {
     return { id: Number(result.lastInsertRowid), username: input.username, name: input.name, email: input.email };
   }
 
-  verifyLogin(username: string, password: string): AdminInfo | null {
+  async verifyLogin(username: string, password: string): Promise<AdminInfo | null> {
     const row = this.#adminRow();
     if (!row || row.username !== username) {
       // An unknown name still pays for one scrypt, so the response time does not reveal the username.
       const dummy = dummyHash();
-      verifyPassword(password, dummy.hash, dummy.salt);
+      await verifyPassword(password, dummy.hash, dummy.salt);
       return null;
     }
-    if (!verifyPassword(password, row.pw_hash, row.pw_salt)) return null;
+    if (!(await verifyPassword(password, row.pw_hash, row.pw_salt))) return null;
     return { id: row.id, username: row.username, name: row.name, email: row.email };
   }
 
   /** Confirms a signed-in admin's password before a sensitive change; an unknown id still runs scrypt. */
-  checkPassword(id: number, password: string): boolean {
+  async checkPassword(id: number, password: string): Promise<boolean> {
     const row = this.#adminRow();
     if (!row || row.id !== id) {
       const dummy = dummyHash();
-      verifyPassword(password, dummy.hash, dummy.salt);
+      await verifyPassword(password, dummy.hash, dummy.salt);
       return false;
     }
     return verifyPassword(password, row.pw_hash, row.pw_salt);

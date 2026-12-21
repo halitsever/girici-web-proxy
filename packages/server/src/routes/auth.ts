@@ -3,6 +3,7 @@ import express, { Router, type NextFunction, type Request, type Response } from 
 import { clearSession, issueSession } from "../auth/cookie.ts";
 import { addSiteSession, sessionAdmin } from "../auth/gate.ts";
 import { generateSetupCode, setupCodeMatches } from "../auth/setup-code.ts";
+import { PasswordBusyError } from "../auth/password.ts";
 import type { AuthStore } from "../auth/store.ts";
 import { clientKey } from "../http/client-ip.ts";
 import { isOwnHost } from "../http/origin.ts";
@@ -65,14 +66,22 @@ export function authRouter(store: AuthStore, options: AuthRouterOptions = {}): R
     res.json(state(store, true, options.siteDomain));
   });
 
-  router.post("/_g/login", json, (req, res) => {
+  router.post("/_g/login", json, async (req, res) => {
     if (!guard(req, res, allowLogin)) return;
     const body = req.body as { username?: unknown; password?: unknown };
     if (typeof body?.username !== "string" || typeof body?.password !== "string") {
       res.status(400).end();
       return;
     }
-    const admin = store.verifyLogin(body.username, body.password);
+    let admin;
+    try {
+      admin = await store.verifyLogin(body.username, body.password);
+    } catch (err) {
+      if (!(err instanceof PasswordBusyError)) throw err;
+      res.setHeader("Retry-After", "1");
+      res.status(429).end();
+      return;
+    }
     if (!admin) {
       res.status(401).end();
       return;

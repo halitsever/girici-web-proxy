@@ -84,7 +84,7 @@ describe("adminRouter account", () => {
       cookie,
     );
     expect(res.status).toBe(200);
-    expect(store.verifyLogin("halit", "brand-new-pw")).not.toBeNull();
+    expect(await store.verifyLogin("halit", "brand-new-pw")).not.toBeNull();
     expect(
       res.headers.getSetCookie().some((c) => c.startsWith(`${SESSION_COOKIE}=`) || c.startsWith("girici-session=")),
     ).toBe(true);
@@ -268,7 +268,7 @@ describe("adminRouter current password", () => {
     const { base, store, cookie } = await withAdmin();
     const body = { name: "Halit", email: "h@h.h", password: "brand-new-pw", currentPassword: "nope-nope" };
     expect((await post(base, "/_g/account", body, cookie)).status).toBe(403);
-    expect(store.verifyLogin("halit", setup.password)).not.toBeNull();
+    expect(await store.verifyLogin("halit", setup.password)).not.toBeNull();
   });
 
   it("refuses settings writes without the current password", async () => {
