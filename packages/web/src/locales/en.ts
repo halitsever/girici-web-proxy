@@ -20,6 +20,7 @@ export const en = {
   "browse.groupRecent": "Recent",
   "browse.groupSuggestions": "Suggestions",
   "browse.badgeInvalid": "INVALID",
+  "browse.badgeUrl": "URL",
   "browse.search": "Search {engine} for “{query}”",
   "browse.needsHttps": "Girici needs HTTPS (or localhost) to run in this browser.",
   "browse.noWorker": "This browser does not support service workers, which Girici needs.",

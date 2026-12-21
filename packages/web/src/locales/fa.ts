@@ -19,6 +19,7 @@ export const fa: Messages = {
   "browse.groupRecent": "اخیر",
   "browse.groupSuggestions": "پیشنهادها",
   "browse.badgeInvalid": "نامعتبر",
+  "browse.badgeUrl": "URL",
   "browse.search": "جستجوی «\u2068{query}\u2069» در \u2068{engine}\u2069",
   "browse.needsHttps": "Girici برای اجرا در این مرورگر به HTTPS (یا localhost) نیاز دارد.",
   "browse.noWorker": "این مرورگر از Service Worker پشتیبانی نمی‌کند و Girici به آن نیاز دارد.",

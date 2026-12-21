@@ -19,6 +19,7 @@ export const es: Messages = {
   "browse.groupRecent": "Recientes",
   "browse.groupSuggestions": "Sugerencias",
   "browse.badgeInvalid": "NO VÁLIDA",
+  "browse.badgeUrl": "URL",
   "browse.search": "Buscar “{query}” en {engine}",
   "browse.needsHttps": "Girici necesita HTTPS (o localhost) para funcionar en este navegador.",
   "browse.noWorker": "Este navegador no admite service workers, y Girici los necesita.",

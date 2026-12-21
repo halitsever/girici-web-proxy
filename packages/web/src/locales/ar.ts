@@ -19,6 +19,7 @@ export const ar: Messages = {
   "browse.groupRecent": "الأخيرة",
   "browse.groupSuggestions": "اقتراحات",
   "browse.badgeInvalid": "غير صالح",
+  "browse.badgeUrl": "URL",
   "browse.search": "البحث عن «\u2068{query}\u2069» في \u2068{engine}\u2069",
   "browse.needsHttps": "يحتاج Girici إلى HTTPS (أو localhost) ليعمل في هذا المتصفح.",
   "browse.noWorker": "هذا المتصفح لا يدعم Service Worker، وهو ما يحتاجه Girici.",

@@ -19,6 +19,7 @@ export const ru: Messages = {
   "browse.groupRecent": "Недавние",
   "browse.groupSuggestions": "Подсказки",
   "browse.badgeInvalid": "НЕВЕРНЫЙ",
+  "browse.badgeUrl": "URL",
   "browse.search": "Искать «{query}» в {engine}",
   "browse.needsHttps": "Для работы Girici в этом браузере нужен HTTPS (или localhost).",
   "browse.noWorker": "Этот браузер не поддерживает Service Worker, а Girici без них не работает.",

@@ -19,6 +19,7 @@ export const tr: Messages = {
   "browse.groupRecent": "Son ziyaretler",
   "browse.groupSuggestions": "Öneriler",
   "browse.badgeInvalid": "GEÇERSİZ",
+  "browse.badgeUrl": "URL",
   "browse.search": "{engine} ile “{query}” ara",
   "browse.needsHttps": "Girici'nin bu tarayıcıda çalışması için HTTPS (ya da localhost) gerekiyor.",
   "browse.noWorker": "Bu tarayıcı, Girici'nin ihtiyaç duyduğu service worker desteğine sahip değil.",

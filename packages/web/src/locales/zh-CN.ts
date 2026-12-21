@@ -19,6 +19,7 @@ export const zhCN: Messages = {
   "browse.groupRecent": "最近访问",
   "browse.groupSuggestions": "建议",
   "browse.badgeInvalid": "无效",
+  "browse.badgeUrl": "网址",
   "browse.search": "用 {engine} 搜索“{query}”",
   "browse.needsHttps": "Girici 需要 HTTPS（或 localhost）才能在此浏览器中运行。",
   "browse.noWorker": "此浏览器不支持 Girici 所需的 Service Worker。",
