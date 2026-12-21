@@ -116,6 +116,14 @@ describe("relay through an upstream proxy", () => {
     ]);
   });
 
+  it("hands an HTTP CONNECT proxy the vetted address, so it cannot resolve the name somewhere private", async () => {
+    const proxy = await track(startConnectProxy({ status: 502 }));
+    const relay = await startRelay({ testUpstreams: new Map(), proxy: httpProxy(proxy.port), lookup: fakeLookup });
+    cleanups.push(relay.close);
+    await relayFetch(relay.base, "https/pinned.example.com/");
+    expect(proxy.targets).toEqual(["93.184.216.34:443"]);
+  });
+
   it("pins an IPv4 address for SOCKS5 when the name also has IPv6", async () => {
     const socks = await track(startSocks5Proxy({ reply: 5 }));
     const dualStack = createGuardedLookup(async () => [

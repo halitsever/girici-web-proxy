@@ -54,10 +54,10 @@ residential proxy. The value is a URL such as `socks5://user:password@proxy.exam
 `https://`, `socks5://` and `socks5h://` work.
 
 Girici still checks every target before it opens a tunnel and refuses private and local addresses. With
-`socks5://` it resolves the name itself and hands the proxy the checked address. With `http://`,
-`https://` and `socks5h://` the proxy resolves the name, so a site could point it at a private address
+`http://`, `https://` and `socks5://` it resolves the name itself and hands the proxy the checked
+address. With `socks5h://` the proxy resolves the name, so a site could point it at a private address
 between the check and the connection. That only matters when the proxy can reach a private network; if
-it can, use `socks5://`.
+it can, use one of the other schemes.
 
 YouTube ties its playback tokens to the IP that minted them, which is why minting goes through the same
 proxy as the video traffic.
