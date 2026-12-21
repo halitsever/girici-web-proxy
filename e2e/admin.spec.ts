@@ -36,6 +36,17 @@ test("an admin signs in, blocks a site, and proxied pages cannot use the admin A
     await changePassword("e2e-password");
   }
 
+  // A failed settings load keeps the editor locked, since saving it would wipe the stored list, and offers a retry.
+  await page.route("**/_g/admin/settings", (route) =>
+    route.request().method() === "GET" ? route.fulfill({ status: 500 }) : route.fallback(),
+  );
+  await page.goto("/settings");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await page.unrouteAll();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
+
   // A slow settings load must not wipe a list typed before it arrives.
   await page.route("**/_g/admin/settings", async (route) => {
     if (route.request().method() === "GET") await new Promise((resolve) => setTimeout(resolve, 1000));
