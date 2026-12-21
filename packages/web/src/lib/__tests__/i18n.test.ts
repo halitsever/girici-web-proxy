@@ -56,6 +56,18 @@ describe("UI language", () => {
     }
   });
 
+  it("keeps the same keys and placeholders in every language", () => {
+    const catalogs = import.meta.glob<Record<string, Record<string, unknown>>>("@/locales/*.ts", { eager: true });
+    expect(Object.keys(catalogs).length).toBe(LANGUAGES.length);
+    for (const [path, module] of Object.entries(catalogs)) {
+      const messages = Object.values(module)[0] as Record<string, unknown>;
+      expect(Object.keys(messages).sort(), path).toEqual(Object.keys(en).sort());
+      for (const key of Object.keys(en)) {
+        expect(placeholders(messages[key]), `${path} ${key}`).toEqual(placeholders(en[key as keyof typeof en]));
+      }
+    }
+  });
+
   it("sets the document's language and direction", () => {
     const root = { lang: "", dir: "" };
     applyLanguageToDocument("tr", root);
