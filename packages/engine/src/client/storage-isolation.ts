@@ -7,7 +7,8 @@ import {
   defineData,
   indexOf,
   joined,
-  pathnameOf,
+  now,
+  ownValue,
   promiseThen,
   sliceOf,
   splitText,
@@ -121,7 +122,7 @@ export function installStorageIsolation(win: Realm, ctx: UrlContext, partition: 
   }
 
   installOpfs(win, partition);
-  installCookieStore(win, ctx);
+  installCookieStore(win);
 }
 
 interface OpfsRealm {
@@ -253,7 +254,7 @@ interface CookieItem {
 }
 
 /** cookieStore is a typed view of document.cookie, so it reuses the mirror the cookie hooks maintain. */
-function installCookieStore(win: Realm, ctx: UrlContext): void {
+function installCookieStore(win: Realm): void {
   const instance = (win as unknown as { cookieStore?: Record<string, unknown> }).cookieStore;
   if (!instance) return;
   // WebKit gives the next document of a reused window a new cookieStore, which still inherits from this prototype.
@@ -274,7 +275,8 @@ function installCookieStore(win: Realm, ctx: UrlContext): void {
       const pair = pairs[index] as string;
       if (!pair) continue;
       const at = indexOf(pair, "=");
-      append(items, item(sliceOf(pair, 0, at), sliceOf(pair, at + 1)));
+      // A pair without "=" is a cookie with an empty name, as browsers read it.
+      append(items, at < 0 ? item("", pair) : item(sliceOf(pair, 0, at), sliceOf(pair, at + 1)));
     }
     return items;
   };
@@ -290,17 +292,44 @@ function installCookieStore(win: Realm, ctx: UrlContext): void {
       }
       return null;
     });
-  store.getAll = () => answer(() => parse(win.document.cookie));
+  store.getAll = (name?: unknown) =>
+    answer(() => {
+      const items = parse(win.document.cookie);
+      if (name === undefined || (typeof name === "object" && name && ownValue(name, "name") === undefined))
+        return items;
+      const wanted = nameOf(name);
+      const matching = page.list<CookieItem>();
+      for (let index = 0; index < items.length; index++) {
+        const found = items[index] as CookieItem;
+        if (found.name === wanted) append(matching, found);
+      }
+      return matching;
+    });
+  // The spec's defaults: path "/", the current host, a session cookie, and SameSite=Strict.
   store.set = (name: unknown, value?: unknown) =>
     answer(() => {
-      const cookie =
-        typeof name === "object" && name
-          ? (name as { name: string; value: string })
-          : ({ __proto__: null, name: toText(name), value: toText(value) } as CookieItem);
-      win.document.cookie = `${cookie.name}=${cookie.value}; path=${pathnameOf(ctx.realUrl())}`;
+      const options = typeof name === "object" && name ? (name as Record<string, unknown>) : null;
+      let line = options
+        ? `${toText(ownValue(options, "name"))}=${toText(ownValue(options, "value"))}`
+        : `${toText(name)}=${toText(value)}`;
+      line += `; path=${options && typeof ownValue(options, "path") === "string" ? ownValue(options, "path") : "/"}`;
+      if (options && typeof ownValue(options, "domain") === "string") line += `; domain=${ownValue(options, "domain")}`;
+      if (options && typeof ownValue(options, "expires") === "number") {
+        const seconds = ((ownValue(options, "expires") as number) - now()) / 1000;
+        // Rounded up by hand: the page could have replaced Math.
+        line += `; max-age=${seconds <= 0 ? 0 : seconds - (seconds % 1) + (seconds % 1 ? 1 : 0)}`;
+      }
+      const sameSite =
+        options && typeof ownValue(options, "sameSite") === "string" ? ownValue(options, "sameSite") : "strict";
+      line += `; samesite=${sameSite}`;
+      if (options && ownValue(options, "partitioned") === true) line += "; partitioned";
+      win.document.cookie = line;
     });
   store.delete = (name: unknown) =>
     answer(() => {
-      win.document.cookie = `${nameOf(name)}=; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+      const options = typeof name === "object" && name ? (name as Record<string, unknown>) : null;
+      let line = `${nameOf(name)}=; max-age=0; path=${options && typeof ownValue(options, "path") === "string" ? ownValue(options, "path") : "/"}`;
+      if (options && typeof ownValue(options, "domain") === "string") line += `; domain=${ownValue(options, "domain")}`;
+      win.document.cookie = line;
     });
 }
