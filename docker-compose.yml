@@ -35,7 +35,9 @@ services:
     image: caddy:2-alpine
     profiles: ["https"]
     restart: unless-stopped
-    depends_on: [girici]
+    depends_on:
+      girici:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
@@ -55,7 +57,9 @@ services:
         CADDY_DNS_MODULE: ${CADDY_DNS_MODULE:-github.com/caddy-dns/cloudflare}
     profiles: ["sites"]
     restart: unless-stopped
-    depends_on: [girici]
+    depends_on:
+      girici:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
