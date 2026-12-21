@@ -8,6 +8,7 @@ import { isSessionCookie } from "../auth/gate.ts";
 import type { AuthStore } from "../auth/store.ts";
 import { clientIp, clientKey, compileTrust, type TrustFn } from "../http/client-ip.ts";
 import { isOwnHost } from "../http/origin.ts";
+import { PerClientCount } from "../http/per-client-count.ts";
 import type { Limiter } from "../http/rate-limit.ts";
 import { NO_OBSERVER, type Direction, type RelayObserver } from "../http/relay-observer.ts";
 import type { Logger } from "../log.ts";
@@ -17,6 +18,8 @@ import { relayErrorFor } from "../upstream/errors.ts";
 import { proxyFailureLog } from "../upstream/proxy-failure.ts";
 import { SsrfBlockedError, validateTarget, type TargetPolicy } from "../upstream/ssrf.ts";
 import { openWsSeal } from "./seal.ts";
+
+export { PerClientCount };
 
 const WS_PATH = "/_g/ws";
 const SUBPROTOCOL = "girici.v1";
@@ -98,32 +101,6 @@ interface BridgeOptions extends WsRelayOptions {
 interface Connection {
   key: string;
   limited: boolean;
-}
-
-/** Open sockets per client; an entry leaves with its last socket, so the map holds only live clients. */
-export class PerClientCount {
-  readonly #counts = new Map<string, number>();
-
-  count(key: string): number {
-    return this.#counts.get(key) ?? 0;
-  }
-
-  take(key: string, max: number): boolean {
-    const count = this.count(key);
-    if (count >= max) return false;
-    this.#counts.set(key, count + 1);
-    return true;
-  }
-
-  release(key: string): void {
-    const left = this.count(key) - 1;
-    if (left > 0) this.#counts.set(key, left);
-    else this.#counts.delete(key);
-  }
-
-  get size(): number {
-    return this.#counts.size;
-  }
 }
 
 /** Codes the browser refuses to send in close(); reflect them as sendable equivalents. */
