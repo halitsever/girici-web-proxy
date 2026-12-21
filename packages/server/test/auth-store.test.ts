@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openDb } from "../src/db/open.ts";
 import { AuthStore } from "../src/auth/store.ts";
 
@@ -138,6 +138,17 @@ describe("AuthStore sessions", () => {
     expect(new AuthStore(db).siteSecretDiffers()).toBe(false);
     expect(new AuthStore(db, undefined, { siteSecret: stored }).siteSecretDiffers()).toBe(false);
     expect(new AuthStore(db, undefined, { siteSecret: "e".repeat(32) }).siteSecretDiffers()).toBe(true);
+  });
+  it("compiles each settings query once however often it runs", () => {
+    const db = openDb(":memory:");
+    const prepare = vi.spyOn(db, "prepare");
+    const s = new AuthStore(db);
+    for (let i = 0; i < 50; i++) {
+      s.publicAccess();
+      s.sessionsValidAfter();
+      s.admin();
+    }
+    expect(prepare.mock.calls.length).toBeLessThanOrEqual(2);
   });
 
   it("checks an admin's current password", async () => {
