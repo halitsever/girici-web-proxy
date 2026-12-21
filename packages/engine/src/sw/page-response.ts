@@ -1,6 +1,6 @@
 import { rewriteCss } from "../rewrite/css.ts";
 import { createHtmlRewriter, rewriteXml, type HtmlRewriteOptions } from "../rewrite/html.ts";
-import { rewriteJs } from "../rewrite/js.ts";
+import { MAX_REWRITE_LENGTH, rewriteJs } from "../rewrite/js.ts";
 import { rewriteRefresh } from "../rewrite/refresh.ts";
 import { CHARSET_SNIFF_BYTES, decoderFor } from "../shared/charset.ts";
 import { clientTag, xmlClientTag } from "../shared/client-tag.ts";
@@ -238,7 +238,13 @@ export async function buildPageResponse(result: TransportResult, ctx: PageContex
     const options = await documentOptions(ctx, clientTag);
     return new Response(streamHtml(body, contentType, options, ctx.waitUntil), { status, headers });
   }
-  const bytes = await new Response(body).arrayBuffer();
+  // The rewriters stop at their limit anyway, so a larger or endless body is never held whole in the worker.
+  const peeked = await peek(body, MAX_REWRITE_LENGTH + 1);
+  if (peeked.head.byteLength > MAX_REWRITE_LENGTH) {
+    if (kind === "xml") sandbox(headers, contentType);
+    return new Response(peeked.body, { status, headers });
+  }
+  const bytes = peeked.head;
   const text = decodeText(bytes, contentType);
   if (kind === "xml") {
     const rewritten = rewriteXml(text, await documentOptions(ctx, xmlClientTag));

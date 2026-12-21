@@ -395,6 +395,25 @@ describe("buildPageResponse", () => {
     expect(await data.text()).toBe("location.href");
   });
 
+  it("passes on a script too large to rewrite without waiting for its end", async () => {
+    const chunk = new Uint8Array(1024 * 1024).fill(0x20);
+    let sent = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent++;
+        controller.enqueue(chunk);
+      },
+    });
+    const result: TransportResult = {
+      ok: true,
+      response: { status: 200, headers: [["content-type", "text/javascript"]], setCookies: [], body: endless },
+    };
+    const res = await buildPageResponse(result, context({ destination: "script" }));
+    expect(res.headers.get("content-type")).toBe("text/javascript");
+    expect(sent).toBeLessThan(30);
+    await res.body?.cancel();
+  });
+
   it("decodes the declared charset before rewriting", async () => {
     const bytes = new Uint8Array([0x54, 0xfc, 0x72, 0x6b, 0xe7, 0x65, 0x20, 0xf0, 0xfe, 0xfd]);
     const res = await buildPageResponse(
