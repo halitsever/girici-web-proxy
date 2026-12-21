@@ -154,6 +154,14 @@ describe("CookieService", () => {
     expect(changes.flat().map((cookie) => [cookie.name, cookie.expires])).toEqual([["x", 0]]);
   });
 
+  it("keeps sites under a private suffix apart when clearing", async () => {
+    const jar = await service();
+    await jar.store(new URL("https://alice.github.io/"), ["a=1"], nav());
+    await jar.store(new URL("https://bob.github.io/"), ["b=1"], nav());
+    expect(await jar.clearSite("alice.github.io")).toBe(1);
+    expect(await jar.siteCookieCounts()).toEqual(new Map([["bob.github.io", 1]]));
+  });
+
   it("tells when the cookies stored so far have reached the store", async () => {
     vi.useFakeTimers();
     try {

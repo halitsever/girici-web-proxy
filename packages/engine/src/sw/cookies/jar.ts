@@ -3,6 +3,8 @@ import { Cookie, CookieJar, MemoryCookieStore, canonicalDomain, defaultPath } fr
 import type { CookieSnapshot } from "../../shared/protocol.ts";
 import { allowsCredentials, sameSiteContext, type SameSiteContext } from "./policy.ts";
 
+const PRIVATE_SUFFIXES = { allowPrivateDomains: true };
+
 export interface CookieRequestContext {
   initiator: URL | null;
   credentials: RequestCredentials;
@@ -225,8 +227,9 @@ export function scriptCookieKey(documentUrl: URL, header: string): string | null
   return `${domain ?? ""}|${path}|${parsed.key}`;
 }
 
+/** Private suffixes count, so `alice.github.io` and `bob.github.io` neither clear nor evict each other's cookies. */
 export function siteOf(hostname: string): string {
-  return getDomain(hostname) ?? hostname;
+  return getDomain(hostname, PRIVATE_SUFFIXES) ?? hostname;
 }
 
 function isExpired(cookie: Cookie): boolean {
