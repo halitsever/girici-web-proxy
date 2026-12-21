@@ -1,4 +1,5 @@
 import express, { Router, type Request, type Response } from "express";
+import { clientKey } from "../http/client-ip.ts";
 import { isOwnHost } from "../http/origin.ts";
 import { rateLimiter } from "../http/rate-limit.ts";
 
@@ -22,7 +23,7 @@ export function poRouter(options: PoRouterOptions): Router {
       res.status(403).end();
       return;
     }
-    if (!allow(req.ip ?? "?")) {
+    if (!allow(clientKey(req.ip ?? "?"))) {
       res.status(429).end();
       return;
     }

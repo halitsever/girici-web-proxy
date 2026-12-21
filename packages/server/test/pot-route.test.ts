@@ -8,8 +8,13 @@ let server: Server;
 
 afterEach(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
-async function listen(minter: PoTokenSource, rateLimit?: { windowMs: number; max: number }): Promise<string> {
+async function listen(
+  minter: PoTokenSource,
+  rateLimit?: { windowMs: number; max: number },
+  trustProxy = false,
+): Promise<string> {
   const app = express();
+  app.set("trust proxy", trustProxy);
   app.use(poRouter({ minter, rateLimit }));
   server = createServer(app);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -17,8 +22,9 @@ async function listen(minter: PoTokenSource, rateLimit?: { windowMs: number; max
   return `http://127.0.0.1:${port}`;
 }
 
-function post(base: string, origin: string | null, body: unknown): Promise<Response> {
+function post(base: string, origin: string | null, body: unknown, forwardedFor?: string): Promise<Response> {
   const headers: Record<string, string> = { "content-type": "application/json" };
+  if (forwardedFor) headers["x-forwarded-for"] = forwardedFor;
   if (origin) headers.origin = origin;
   return fetch(`${base}/_g/pot`, { method: "POST", headers, body: JSON.stringify(body) });
 }
@@ -54,6 +60,12 @@ describe("poRouter", () => {
     expect((await post(base, base, { contentBinding: "v" })).status).toBe(200);
     expect((await post(base, base, { contentBinding: "v" })).status).toBe(200);
     expect((await post(base, base, { contentBinding: "v" })).status).toBe(429);
+  });
+
+  it("counts every address of one IPv6 /64 as the same client", async () => {
+    const base = await listen({ mint: async () => "pot:x" }, { windowMs: 60_000, max: 1 }, true);
+    expect((await post(base, base, { contentBinding: "v" }, "2001:db8:1:2::1")).status).toBe(200);
+    expect((await post(base, base, { contentBinding: "v" }, "2001:db8:1:2::2")).status).toBe(429);
   });
 });
 
