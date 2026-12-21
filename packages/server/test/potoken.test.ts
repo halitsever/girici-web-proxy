@@ -44,6 +44,21 @@ describe("PoTokenMinter", () => {
     expect(create).toHaveBeenCalledTimes(1);
   });
 
+  it("closes a session once a newer one replaces it", async () => {
+    let now = 0;
+    const closed: string[] = [];
+    let n = 0;
+    const create = vi.fn(async () => {
+      const tag = `s${++n}`;
+      return { ...session(now + 10_000, tag), close: () => closed.push(tag) };
+    });
+    const minter = new PoTokenMinter(create, () => now);
+    await minter.mint("v");
+    now = 10_001;
+    await minter.mint("v");
+    expect(closed).toEqual(["s1"]);
+  });
+
   it("returns null when session creation fails, and retries next time", async () => {
     const now = 0;
     const create = vi

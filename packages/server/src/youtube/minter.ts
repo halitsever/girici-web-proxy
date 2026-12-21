@@ -3,13 +3,13 @@ import { proxyFailureLog } from "../upstream/proxy-failure.ts";
 import type { FetchLike } from "./botguard-session.ts";
 import { PoTokenMinter } from "./potoken.ts";
 
-/** jsdom and BotGuard load on the first token request, so an instance that never plays YouTube never pays for them. */
+/** BotGuard starts on the first token request, so an instance that never plays YouTube never pays for it. */
 export function createPoTokenMinter(fetchImpl: FetchLike, logger: Logger): PoTokenMinter {
   const onProxyFailure = proxyFailureLog(logger);
   return new PoTokenMinter(
     async () => {
-      const { createBotGuardSession } = await import("./botguard-session.ts");
-      return createBotGuardSession(fetchImpl);
+      const { createIsolatedBotGuardSession } = await import("./botguard-host.ts");
+      return createIsolatedBotGuardSession(fetchImpl);
     },
     Date.now,
     (error) => {
