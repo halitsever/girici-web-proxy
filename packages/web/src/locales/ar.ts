@@ -93,8 +93,7 @@ export const ar: Messages = {
   "account.passwordFailed": "تعذّر تغيير كلمة المرور.",
 
   "error.passwordFirst": "أدخل كلمة المرور الحالية أولًا.",
-  "error.wrongPassword":
-    "كلمة المرور الحالية غير صحيحة. هل نسيتها؟ شغّل الأمر node reset-admin-password.js على الخادم.",
+  "error.wrongPassword": "كلمة المرور الحالية غير صحيحة. هل نسيتها؟ شغّل الأمر node reset-admin-password.js على الخادم.",
   "error.tooManyAttempts": "محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى.",
   "error.generic": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
   "error.authState": "تعذّر تحميل حالة تسجيل الدخول.",
