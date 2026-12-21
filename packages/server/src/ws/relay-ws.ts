@@ -76,6 +76,8 @@ export interface WsRelayOptions {
   upgradeGates?: readonly UpgradeGate[];
   /** Counts each frame against its client's budget; false closes the client with 1008 "quota". Skipped for the admin. */
   meterFrame?: (key: string, bytes: number) => boolean;
+  /** Heartbeat interval; a side that misses one pong is cut. */
+  pingMs?: number;
 }
 
 export interface WsRelayHandle {
@@ -449,10 +451,26 @@ function connectUpstream(
     pipe(upstream, client, (bytes) => passes(bytes, "down"));
   });
 
+  // A half-open peer never answers, and would otherwise hold its per-client slot until TCP gives up.
+  const alive = new Map<WebSocket, boolean>([
+    [client, true],
+    [upstream, true],
+  ]);
+  client.on("pong", () => alive.set(client, true));
+  upstream.on("pong", () => alive.set(upstream, true));
   const ping = setInterval(() => {
-    if (client.readyState === WebSocket.OPEN) client.ping();
-    if (upstream.readyState === WebSocket.OPEN) upstream.ping();
-  }, PING_MS);
+    for (const [socket, answered] of alive) {
+      if (socket.readyState !== WebSocket.OPEN) continue;
+      if (!answered) {
+        clearInterval(ping);
+        client.terminate();
+        upstream.terminate();
+        return;
+      }
+      alive.set(socket, false);
+      socket.ping();
+    }
+  }, options.pingMs ?? PING_MS);
 
   const closeBoth = (end: WebSocket, code: number, reason: Buffer) => {
     clearInterval(ping);
@@ -492,11 +510,10 @@ function pipe(from: WebSocket, to: WebSocket, passes: (bytes: number) => boolean
   from.on("message", (data, isBinary) => {
     if (to.readyState !== WebSocket.OPEN || !passes(payloadLength(data))) return;
     to.send(data, { binary: isBinary });
-    const source = socketOf(from);
-    if (to.bufferedAmount > HIGH_WATER && source) source.pause();
+    if (to.bufferedAmount > HIGH_WATER) from.pause();
   });
-  const dest = socketOf(to);
-  if (dest) dest.on("drain", () => socketOf(from)?.resume());
+  // ws has no public drain event, so the destination's socket still tells when to read again.
+  socketOf(to)?.on("drain", () => from.resume());
 }
 
 function payloadLength(data: RawData): number {
