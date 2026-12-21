@@ -119,6 +119,13 @@ describe("favicon route", () => {
     await get("site-a.test");
     expect(upstream.requestCount()).toBe(1);
   });
+
+  it("shares one lookup between requests for the same host that arrive together", async () => {
+    const { get, upstream } = await setup((req, res) => setTimeout(() => png(req, res), 50));
+    const answers = await Promise.all([get("site-a.test"), get("site-a.test"), get("site-a.test")]);
+    expect(answers.map((res) => res.status)).toEqual([200, 200, 200]);
+    expect(upstream.requestCount()).toBe(1);
+  });
 });
 
 describe("iconHref", () => {

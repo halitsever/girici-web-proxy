@@ -54,9 +54,12 @@ export function faviconRouter(options: FaviconOptions): Router {
   const now = options.now ?? Date.now;
   const cache = new Map<string, Icon | null>();
   const times = new Map<string, number>();
+  // Tiles ask for the same host at once; one lookup answers them all.
+  const pending = new Map<string, Promise<Icon | null>>();
   const limit = limitByClient(tokenBucket({ perMinute: options.perMinute ?? 120 }));
 
   const remember = (host: string, icon: Icon | null) => {
+    cache.delete(host);
     if (cache.size >= MAX_ENTRIES) {
       const oldest = cache.keys().next().value;
       if (oldest !== undefined) {
@@ -82,8 +85,21 @@ export function faviconRouter(options: FaviconOptions): Router {
       const at = times.get(host);
       let icon = cache.get(host);
       if (at === undefined || now() - at > (icon ? FOUND_FOR : MISSING_FOR)) {
-        icon = await findIcon(host, { ...options, selfHost: req.get("host") });
-        remember(host, icon);
+        let lookup = pending.get(host);
+        if (!lookup) {
+          lookup = findIcon(host, { ...options, selfHost: req.get("host") })
+            .then((found) => {
+              remember(host, found);
+              return found;
+            })
+            .finally(() => pending.delete(host));
+          pending.set(host, lookup);
+        }
+        icon = await lookup;
+      } else {
+        // Least recently used goes first: a hit moves the host to the back of the map.
+        cache.delete(host);
+        cache.set(host, icon ?? null);
       }
       res.setHeader("Cache-Control", `private, max-age=${icon ? FOUND_FOR / 1000 : MISSING_FOR / 1000}`);
       if (!icon) {
