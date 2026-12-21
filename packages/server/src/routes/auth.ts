@@ -66,8 +66,11 @@ export function authRouter(store: AuthStore, options: AuthRouterOptions = {}): R
     res.json(state(store, true, options.siteDomain));
   });
 
-  router.post("/_g/login", json, async (req, res) => {
-    if (!guard(req, res, allowLogin)) return;
+  // A middleware of its own, ahead of the body parser, so a refused caller costs neither parsing nor scrypt.
+  const loginRateLimit = (req: Request, res: Response, next: NextFunction) => {
+    if (guard(req, res, allowLogin)) next();
+  };
+  router.post("/_g/login", loginRateLimit, json, async (req, res) => {
     const body = req.body as { username?: unknown; password?: unknown };
     if (typeof body?.username !== "string" || typeof body?.password !== "string") {
       res.status(400).end();
