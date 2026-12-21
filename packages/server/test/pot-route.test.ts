@@ -36,6 +36,16 @@ describe("poRouter", () => {
     expect(res.status).toBe(403);
   });
 
+  it("refuses a cross-origin POST before reading its body", async () => {
+    const base = await listen({ mint: async () => "pot:x" });
+    const res = await fetch(`${base}/_g/pot`, {
+      method: "POST",
+      headers: { origin: "https://evil.test", "content-type": "application/json" },
+      body: "{not json",
+    });
+    expect(res.status).toBe(403);
+  });
+
   it("returns the minted token for a same-origin POST", async () => {
     const base = await listen({ mint: async (b) => `pot:${b}` });
     const res = await post(base, base, { contentBinding: "visitor-123" });

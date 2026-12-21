@@ -18,7 +18,8 @@ export function poRouter(options: PoRouterOptions): Router {
   // Exact paths only: the service worker guards these by name, so a variant such as /_g/Logout/ must miss too.
   const router = Router({ caseSensitive: true, strict: true });
   const allow = rateLimiter(options.rateLimit ?? { windowMs: 60_000, max: 120 });
-  router.post("/_g/pot", express.json({ limit: "8kb" }), async (req: Request, res: Response) => {
+  // Origin and rate are checked before the body is read, so a refused caller costs no parsing.
+  const gate = (req: Request, res: Response, next: () => void) => {
     if (!isOwnHost(req.get("origin"), req.get("host"))) {
       res.status(403).end();
       return;
@@ -27,6 +28,9 @@ export function poRouter(options: PoRouterOptions): Router {
       res.status(429).end();
       return;
     }
+    next();
+  };
+  router.post("/_g/pot", gate, express.json({ limit: "8kb" }), async (req: Request, res: Response) => {
     const binding = (req.body as { contentBinding?: unknown })?.contentBinding;
     if (typeof binding !== "string" || !binding) {
       res.status(400).end();
