@@ -183,7 +183,8 @@ export class CookieService {
       all.filter((cookie) => siteOf(cookie.domain ?? "") === site),
       COOKIE_LIMITS.perSite,
     );
-    const remaining = all.filter((cookie) => !evicted.includes(cookie));
+    const gone = new Set(evicted);
+    const remaining = gone.size === 0 ? all : all.filter((cookie) => !gone.has(cookie));
     evicted.push(...leastRecentlyUsed(remaining, COOKIE_LIMITS.total));
     for (const cookie of evicted) {
       await this.#memory.removeCookie(cookie.domain ?? "", cookie.path ?? "", cookie.key);

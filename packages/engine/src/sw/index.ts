@@ -594,11 +594,16 @@ async function identityOf(event: FetchEvent, client: Client | undefined): Promis
   return workers.identityOf(event.clientId);
 }
 
+let lastClientSweep = 0;
+
 /** Sequence numbers are kept per tab, so tabs that have closed are dropped once the list grows. */
 async function forgetClosedClients(): Promise<void> {
   const ids = rpc.clientIds();
-  if (ids.length <= 100) return;
-  for (const id of ids) if (!(await self.clients.get(id))) rpc.forget(id);
+  // One listing at most every half minute: a lookup per id on every cookie write grows with the open tabs.
+  if (ids.length <= 100 || Date.now() - lastClientSweep < 30_000) return;
+  lastClientSweep = Date.now();
+  const open = new Set((await self.clients.matchAll({ includeUncontrolled: true, type: "all" })).map(({ id }) => id));
+  for (const id of ids) if (!open.has(id)) rpc.forget(id);
 }
 
 /** Requests the runtime makes with fetch() wait longer for their caller than any load a worker may block on. */
