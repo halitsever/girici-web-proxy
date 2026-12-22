@@ -98,7 +98,7 @@ const tiles = computed(() => rows.value.filter((row) => row.kind === "recent" ||
 const badge = computed(() => {
   switch (resolution.value.kind) {
     case "url":
-      return "URL";
+      return t("browse.badgeUrl");
     case "invalid":
       return t("browse.badgeInvalid");
     case "search":
@@ -179,8 +179,20 @@ function move(delta: number) {
   selectedIndex.value = (selectedIndex.value + delta + count) % count;
 }
 
+let opening = false;
+
 async function openRow(row: Row | undefined) {
-  if (!row || !row.path) return;
+  // A second click or Enter during the launch sweep would open the page twice.
+  if (!row || !row.path || opening) return;
+  opening = true;
+  try {
+    await openRowNow(row, row.path);
+  } finally {
+    opening = false;
+  }
+}
+
+async function openRowNow(row: Row, path: string) {
   const support = serviceWorkerSupport({
     isSecureContext: window.isSecureContext,
     hasServiceWorker: "serviceWorker" in navigator,
@@ -200,10 +212,10 @@ async function openRow(row: Row | undefined) {
   if (settings.value.rememberHistory && opensSite) history.value = rememberVisit(history.value, name);
   success.value = t(settings.value.newTab ? "browse.openingTab" : "browse.opening", { name });
   try {
-    if (settings.value.newTab) await openProxiedTab(row.path);
+    if (settings.value.newTab) await openProxiedTab(path);
     else {
       await launch();
-      await openProxied(row.path);
+      await openProxied(path);
     }
   } catch (cause) {
     launching.value = false;
@@ -307,6 +319,11 @@ onUnmounted(() => {
           autocorrect="off"
           spellcheck="false"
           :aria-label="t('browse.inputLabel')"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="browse-options"
+          :aria-expanded="typing && rows.length > 0"
+          :aria-activedescendant="typing && rows.length ? `browse-option-${selectedIndex}` : undefined"
           @keydown.down.prevent="move(1)"
           @keydown.up.prevent="move(-1)"
           @keydown.esc.prevent="onEscape"
@@ -332,8 +349,8 @@ onUnmounted(() => {
         />
       </div>
 
-      <p class="mt-3 flex min-h-6 flex-wrap items-center gap-x-3 font-mono text-[13px]">
-        <span v-if="error" class="text-gi-danger">{{ error }}</span>
+      <p class="mt-3 flex min-h-6 flex-wrap items-center gap-x-3 font-mono text-[13px]" aria-live="polite">
+        <span v-if="error" role="alert" class="text-gi-danger">{{ error }}</span>
         <span v-else-if="success" class="text-gi-success">{{ success }}</span>
         <span v-else-if="preview" class="truncate text-gi-subtle">
           <span class="text-[#d4d4d8]">{{ preview.host }}</span
@@ -345,11 +362,14 @@ onUnmounted(() => {
       </p>
 
       <!-- Typing: what Enter opens, then the suggestions that match. -->
-      <div v-if="typing" class="mt-4 flex flex-col gap-1">
+      <div v-if="typing" id="browse-options" role="listbox" class="mt-4 flex flex-col gap-1">
         <button
           v-for="row in rows"
+          :id="`browse-option-${row.index}`"
           :key="row.key"
           type="button"
+          role="option"
+          :aria-selected="row.index === selectedIndex"
           class="flex min-h-14 items-center gap-4 rounded-xl px-4 text-left transition-colors"
           :class="row.index === selectedIndex ? 'bg-[#121a33]' : 'hover:bg-[#0f1529]'"
           @mouseenter="selectedIndex = row.index"

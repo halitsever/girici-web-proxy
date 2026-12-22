@@ -96,6 +96,22 @@ const adminPassword = ref("");
 const blockedText = ref("");
 /** Edits made before the saved settings arrive would be overwritten by them. */
 const adminLoaded = ref(false);
+const adminLoadError = ref("");
+const authError = ref("");
+
+/** The editors stay locked until the saved values arrive: saving an empty list would wipe the stored one. */
+async function loadAdmin(): Promise<void> {
+  adminLoadError.value = "";
+  try {
+    const admin = await getAdminSettings();
+    blockedText.value = admin.blockedHosts.join("\n");
+    envBlocked.value = admin.envBlockedHosts;
+    instanceSwitches.value = { deepLinkWarning: admin.deepLinkWarning, proofOfWork: admin.proofOfWork };
+    adminLoaded.value = true;
+  } catch (e) {
+    adminLoadError.value = e instanceof Error ? e.message : t("error.adminSettings");
+  }
+}
 const envBlocked = ref<string[]>([]);
 const blockedStatus = ref("");
 const blockedError = ref("");
@@ -383,7 +399,13 @@ onMounted(async () => {
   if (route.query[SITES_CLEARED_PARAM] !== undefined) {
     void router.replace({ query: { ...route.query, [SITES_CLEARED_PARAM]: undefined } });
   }
-  const state = await getAuthState(true);
+  let state: AuthState;
+  try {
+    state = await getAuthState(true);
+  } catch (e) {
+    authError.value = e instanceof Error ? e.message : t("error.authState");
+    return;
+  }
   authState.value = state;
   authed.value = state.authed;
   // After the admin section renders, so it is watched too.
@@ -393,15 +415,7 @@ onMounted(async () => {
   publicAccess.value = state.public;
   instanceSeal.value = state.sealAddresses;
   if (!state.authed) return;
-  try {
-    const admin = await getAdminSettings();
-    blockedText.value = admin.blockedHosts.join("\n");
-    envBlocked.value = admin.envBlockedHosts;
-    instanceSwitches.value = { deepLinkWarning: admin.deepLinkWarning, proofOfWork: admin.proofOfWork };
-  } catch {
-    // The editor starts empty; saving still reports its own errors.
-  }
-  adminLoaded.value = true;
+  await loadAdmin();
 });
 </script>
 
@@ -411,6 +425,7 @@ onMounted(async () => {
       {{ t("settings.title") }}
     </h1>
     <p class="mt-2 text-[16px] text-muted-foreground">{{ t("settings.lead") }}</p>
+    <p v-if="authError" role="alert" class="mt-3 text-[13px] text-gi-danger">{{ authError }}</p>
 
     <div class="mt-10 grid gap-8 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14">
       <nav
@@ -479,10 +494,12 @@ onMounted(async () => {
 
             <div class="flex flex-col gap-3.5 p-5">
               <div>
-                <p class="text-[14px] font-medium">{{ t("settings.engine") }}</p>
+                <p id="engine-label" class="text-[14px] font-medium">{{ t("settings.engine") }}</p>
                 <p class="text-[13px] text-muted-foreground">{{ t("settings.engineHelp") }}</p>
               </div>
               <div
+                role="radiogroup"
+                aria-labelledby="engine-label"
                 class="grid gap-1 rounded-[10px] border border-border bg-card p-1"
                 style="grid-template-columns: repeat(auto-fit, minmax(110px, 1fr))"
               >
@@ -490,6 +507,8 @@ onMounted(async () => {
                   v-for="engine in engines"
                   :key="engine"
                   type="button"
+                  role="radio"
+                  :aria-checked="settings.engine === engine"
                   class="h-9 rounded-[7px] text-[13px] font-medium transition-colors"
                   :class="
                     settings.engine === engine
@@ -508,7 +527,7 @@ onMounted(async () => {
                 <p class="text-[14px] font-medium">{{ t("settings.newTab") }}</p>
                 <p class="text-[13px] text-muted-foreground">{{ t("settings.newTabHelp") }}</p>
               </div>
-              <Switch v-model="settings.newTab" />
+              <Switch v-model="settings.newTab" :aria-label="t('settings.newTab')" />
             </div>
 
             <div v-if="installPrompt" class="flex items-center justify-between gap-4 px-5 py-[18px]">
@@ -534,7 +553,7 @@ onMounted(async () => {
                 <p class="text-[14px] font-medium">{{ t("settings.history") }}</p>
                 <p class="text-[13px] text-muted-foreground">{{ t("settings.historyHelp") }}</p>
               </div>
-              <Switch v-model="settings.rememberHistory" />
+              <Switch v-model="settings.rememberHistory" :aria-label="t('settings.history')" />
             </div>
 
             <div class="flex items-center justify-between gap-4 px-5 py-[18px]">
@@ -617,7 +636,9 @@ onMounted(async () => {
             <p v-if="siteNote" class="border-t border-border px-5 py-4 text-[13px] text-muted-foreground">
               {{ siteNote }}
             </p>
-            <p v-if="siteError" class="border-t border-border px-5 py-3 text-[13px] text-gi-danger">{{ siteError }}</p>
+            <p v-if="siteError" role="alert" class="border-t border-border px-5 py-3 text-[13px] text-gi-danger">
+              {{ siteError }}
+            </p>
           </section>
 
           <section v-else class="overflow-hidden rounded-xl border border-border bg-gi-panel">
@@ -658,7 +679,9 @@ onMounted(async () => {
             <p v-if="siteNote" class="border-t border-border px-5 py-4 text-[13px] text-muted-foreground">
               {{ siteNote }}
             </p>
-            <p v-if="siteError" class="border-t border-border px-5 py-3 text-[13px] text-gi-danger">{{ siteError }}</p>
+            <p v-if="siteError" role="alert" class="border-t border-border px-5 py-3 text-[13px] text-gi-danger">
+              {{ siteError }}
+            </p>
           </section>
 
           <div class="overflow-hidden rounded-xl border border-border bg-gi-panel">
@@ -730,7 +753,7 @@ onMounted(async () => {
               <div>
                 <p class="text-[14px] font-medium">{{ t("admin.public") }}</p>
                 <p class="text-[13px] text-muted-foreground">{{ t("admin.publicHelp") }}</p>
-                <p v-if="publicError" class="mt-1 text-[13px] text-gi-danger">{{ publicError }}</p>
+                <p v-if="publicError" role="alert" class="mt-1 text-[13px] text-gi-danger">{{ publicError }}</p>
               </div>
               <Switch
                 :model-value="publicAccess"
@@ -742,7 +765,9 @@ onMounted(async () => {
               <div>
                 <p class="text-[14px] font-medium">{{ t("admin.seal") }}</p>
                 <p class="text-[13px] text-muted-foreground">{{ t("admin.sealHelp") }}</p>
-                <p v-if="instanceSealError" class="mt-1 text-[13px] text-gi-danger">{{ instanceSealError }}</p>
+                <p v-if="instanceSealError" role="alert" class="mt-1 text-[13px] text-gi-danger">
+                  {{ instanceSealError }}
+                </p>
               </div>
               <Switch
                 :model-value="instanceSeal"
@@ -803,8 +828,10 @@ onMounted(async () => {
                 <Button type="button" size="sm" :disabled="savingInstance" @click="onSaveInstance">{{
                   t("admin.saveInstance")
                 }}</Button>
-                <span v-if="instanceStatus" class="text-[13px] text-gi-success">{{ instanceStatus }}</span>
-                <span v-if="instanceError" class="text-[13px] text-gi-danger">{{ instanceError }}</span>
+                <span v-if="instanceStatus" role="status" class="text-[13px] text-gi-success">{{
+                  instanceStatus
+                }}</span>
+                <span v-if="instanceError" role="alert" class="text-[13px] text-gi-danger">{{ instanceError }}</span>
               </div>
             </div>
             <div class="flex flex-col gap-3 border-t border-border px-5 py-[18px]">
@@ -824,12 +851,16 @@ onMounted(async () => {
               <p v-if="envBlocked.length" class="text-[13px] text-muted-foreground">
                 {{ t("admin.blockedByEnv", { list: envBlocked.join(", ") }) }}
               </p>
+              <div v-if="adminLoadError" class="flex items-center gap-3">
+                <span role="alert" class="text-[13px] text-gi-danger">{{ adminLoadError }}</span>
+                <Button type="button" size="sm" variant="outline" @click="loadAdmin">{{ t("challenge.retry") }}</Button>
+              </div>
               <div class="flex items-center gap-3">
                 <Button type="button" size="sm" :disabled="savingBlocked || !adminLoaded" @click="onSaveBlocked">{{
                   t("admin.save")
                 }}</Button>
-                <span v-if="blockedStatus" class="text-[13px] text-gi-success">{{ blockedStatus }}</span>
-                <span v-if="blockedError" class="text-[13px] text-gi-danger">{{ blockedError }}</span>
+                <span v-if="blockedStatus" role="status" class="text-[13px] text-gi-success">{{ blockedStatus }}</span>
+                <span v-if="blockedError" role="alert" class="text-[13px] text-gi-danger">{{ blockedError }}</span>
               </div>
             </div>
           </div>

@@ -19,6 +19,7 @@ export const vi: Messages = {
   "browse.groupRecent": "Gần đây",
   "browse.groupSuggestions": "Gợi ý",
   "browse.badgeInvalid": "KHÔNG HỢP LỆ",
+  "browse.badgeUrl": "URL",
   "browse.search": "Tìm “{query}” trên {engine}",
   "browse.needsHttps": "Girici cần HTTPS (hoặc localhost) để chạy trên trình duyệt này.",
   "browse.noWorker": "Trình duyệt này không hỗ trợ service worker, vốn là thứ Girici cần.",

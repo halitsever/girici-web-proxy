@@ -19,6 +19,7 @@ export const ptBR: Messages = {
   "browse.groupRecent": "Recentes",
   "browse.groupSuggestions": "Sugestões",
   "browse.badgeInvalid": "INVÁLIDA",
+  "browse.badgeUrl": "URL",
   "browse.search": "Pesquisar “{query}” no {engine}",
   "browse.needsHttps": "O Girici precisa de HTTPS (ou localhost) para funcionar neste navegador.",
   "browse.noWorker": "Este navegador não oferece suporte a service workers, e o Girici precisa deles.",

@@ -19,6 +19,7 @@ export const de: Messages = {
   "browse.groupRecent": "Zuletzt besucht",
   "browse.groupSuggestions": "Vorschläge",
   "browse.badgeInvalid": "UNGÜLTIG",
+  "browse.badgeUrl": "URL",
   "browse.search": "Mit {engine} nach „{query}“ suchen",
   "browse.needsHttps": "Girici braucht HTTPS (oder localhost), um in diesem Browser zu laufen.",
   "browse.noWorker": "Dieser Browser unterstützt keine Service Worker, die Girici benötigt.",

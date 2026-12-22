@@ -19,6 +19,7 @@ export const id: Messages = {
   "browse.groupRecent": "Terbaru",
   "browse.groupSuggestions": "Saran",
   "browse.badgeInvalid": "TIDAK VALID",
+  "browse.badgeUrl": "URL",
   "browse.search": "Cari “{query}” di {engine}",
   "browse.needsHttps": "Girici memerlukan HTTPS (atau localhost) untuk berjalan di browser ini.",
   "browse.noWorker": "Browser ini tidak mendukung Service Worker, yang diperlukan Girici.",
