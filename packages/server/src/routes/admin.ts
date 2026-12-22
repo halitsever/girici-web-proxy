@@ -2,6 +2,7 @@ import type { SiteDomain } from "@girici/engine/shared";
 import express, { Router, type NextFunction, type Request, type Response } from "express";
 import { issueSession } from "../auth/cookie.ts";
 import { sessionAdmin } from "../auth/gate.ts";
+import { PasswordBusyError } from "../auth/password.ts";
 import type { AdminInfo, AuthStore } from "../auth/store.ts";
 import { readLogoUpload } from "../brand/logo.ts";
 import { readBrandName } from "../brand/name.ts";
@@ -161,14 +162,23 @@ function sameOrigin(req: Request, res: Response, next: NextFunction): void {
 
 /** A session alone is not enough to change anything: a page that rides the cookie does not know the password. */
 function confirmPassword(store: AuthStore, allow: (key: string) => boolean) {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     if (!allow(clientKey(req.ip ?? "?"))) {
       res.status(429).end();
       return;
     }
     const given = (req.body as { currentPassword?: unknown } | undefined)?.currentPassword;
     const admin = res.locals.admin as AdminInfo;
-    if (typeof given !== "string" || !store.checkPassword(admin.id, given)) {
+    let ok = false;
+    try {
+      ok = typeof given === "string" && (await store.checkPassword(admin.id, given));
+    } catch (err) {
+      if (!(err instanceof PasswordBusyError)) throw err;
+      res.setHeader("Retry-After", "1");
+      res.status(429).end();
+      return;
+    }
+    if (!ok) {
       res.status(403).end();
       return;
     }

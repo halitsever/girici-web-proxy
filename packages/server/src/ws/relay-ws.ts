@@ -8,6 +8,7 @@ import { isSessionCookie } from "../auth/gate.ts";
 import type { AuthStore } from "../auth/store.ts";
 import { clientIp, clientKey, compileTrust, type TrustFn } from "../http/client-ip.ts";
 import { isOwnHost } from "../http/origin.ts";
+import { PerClientCount } from "../http/per-client-count.ts";
 import type { Limiter } from "../http/rate-limit.ts";
 import { NO_OBSERVER, type Direction, type RelayObserver } from "../http/relay-observer.ts";
 import type { Logger } from "../log.ts";
@@ -17,6 +18,8 @@ import { relayErrorFor } from "../upstream/errors.ts";
 import { proxyFailureLog } from "../upstream/proxy-failure.ts";
 import { SsrfBlockedError, validateTarget, type TargetPolicy } from "../upstream/ssrf.ts";
 import { openWsSeal } from "./seal.ts";
+
+export { PerClientCount };
 
 const WS_PATH = "/_g/ws";
 const SUBPROTOCOL = "girici.v1";
@@ -76,6 +79,8 @@ export interface WsRelayOptions {
   upgradeGates?: readonly UpgradeGate[];
   /** Counts each frame against its client's budget; false closes the client with 1008 "quota". Skipped for the admin. */
   meterFrame?: (key: string, bytes: number) => boolean;
+  /** Heartbeat interval; a side that misses one pong is cut. */
+  pingMs?: number;
 }
 
 export interface WsRelayHandle {
@@ -96,32 +101,6 @@ interface BridgeOptions extends WsRelayOptions {
 interface Connection {
   key: string;
   limited: boolean;
-}
-
-/** Open sockets per client; an entry leaves with its last socket, so the map holds only live clients. */
-export class PerClientCount {
-  readonly #counts = new Map<string, number>();
-
-  count(key: string): number {
-    return this.#counts.get(key) ?? 0;
-  }
-
-  take(key: string, max: number): boolean {
-    const count = this.count(key);
-    if (count >= max) return false;
-    this.#counts.set(key, count + 1);
-    return true;
-  }
-
-  release(key: string): void {
-    const left = this.count(key) - 1;
-    if (left > 0) this.#counts.set(key, left);
-    else this.#counts.delete(key);
-  }
-
-  get size(): number {
-    return this.#counts.size;
-  }
 }
 
 /** Codes the browser refuses to send in close(); reflect them as sendable equivalents. */
@@ -449,10 +428,26 @@ function connectUpstream(
     pipe(upstream, client, (bytes) => passes(bytes, "down"));
   });
 
+  // A half-open peer never answers, and would otherwise hold its per-client slot until TCP gives up.
+  const alive = new Map<WebSocket, boolean>([
+    [client, true],
+    [upstream, true],
+  ]);
+  client.on("pong", () => alive.set(client, true));
+  upstream.on("pong", () => alive.set(upstream, true));
   const ping = setInterval(() => {
-    if (client.readyState === WebSocket.OPEN) client.ping();
-    if (upstream.readyState === WebSocket.OPEN) upstream.ping();
-  }, PING_MS);
+    for (const [socket, answered] of alive) {
+      if (socket.readyState !== WebSocket.OPEN) continue;
+      if (!answered) {
+        clearInterval(ping);
+        client.terminate();
+        upstream.terminate();
+        return;
+      }
+      alive.set(socket, false);
+      socket.ping();
+    }
+  }, options.pingMs ?? PING_MS);
 
   const closeBoth = (end: WebSocket, code: number, reason: Buffer) => {
     clearInterval(ping);
@@ -492,11 +487,10 @@ function pipe(from: WebSocket, to: WebSocket, passes: (bytes: number) => boolean
   from.on("message", (data, isBinary) => {
     if (to.readyState !== WebSocket.OPEN || !passes(payloadLength(data))) return;
     to.send(data, { binary: isBinary });
-    const source = socketOf(from);
-    if (to.bufferedAmount > HIGH_WATER && source) source.pause();
+    if (to.bufferedAmount > HIGH_WATER) from.pause();
   });
-  const dest = socketOf(to);
-  if (dest) dest.on("drain", () => socketOf(from)?.resume());
+  // ws has no public drain event, so the destination's socket still tells when to read again.
+  socketOf(to)?.on("drain", () => from.resume());
 }
 
 function payloadLength(data: RawData): number {

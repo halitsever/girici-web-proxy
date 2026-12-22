@@ -472,6 +472,31 @@ describe("open-instance seams", () => {
     expect(await nextMessage(own)).toBe("three");
   });
 
+  it("cuts both sides when the upstream stops answering pings", async () => {
+    const wss = new WebSocketServer({ port: 0, autoPong: false });
+    cleanups.push(() => wss.close());
+    const port = await new Promise<number>((resolve) =>
+      wss.on("listening", () => resolve((wss.address() as AddressInfo).port)),
+    );
+    const url = await relayServer(port, { pingMs: 50 });
+    const ws = connect(url, originOf(url));
+    await opened(ws);
+    ws.send(JSON.stringify({ u: "ws://ws.test/" }));
+    expect((await openMessage(ws)).t).toBe("open");
+    expect((await closed(ws)).code).toBe(1006);
+  });
+
+  it("keeps a socket whose peers answer pings", async () => {
+    const url = await relayServer(await echoUpstream(), { pingMs: 50 });
+    const ws = connect(url, originOf(url));
+    await opened(ws);
+    ws.send(JSON.stringify({ u: "ws://ws.test/" }));
+    expect((await openMessage(ws)).t).toBe("open");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    ws.send("still");
+    expect(await nextMessage(ws)).toBe("still");
+  });
+
   it("reports an opened socket, its bytes and its close", async () => {
     const { observer, answers, bytes, socketsClosed } = listening();
     const url = await relayServer(await echoUpstream(), { observer });

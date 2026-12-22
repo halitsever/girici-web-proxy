@@ -29,6 +29,7 @@ async function setup(
     blocked?: string[];
     observer?: RelayObserver;
     before?: RequestHandler;
+    maxInFlightPerClient?: number;
   } = {},
 ) {
   const upstream = await startUpstream(handler, cert);
@@ -40,6 +41,7 @@ async function setup(
     blocklist: options.blocked ? new HostBlocklist(options.blocked, []) : undefined,
     observer: options.observer,
     before: options.before,
+    maxInFlightPerClient: options.maxInFlightPerClient,
   });
   cleanups.push(relay.close, upstream.close);
   return { upstream, base: relay.base };
@@ -50,6 +52,29 @@ function envelope(res: Response, name = "x-girici-headers"): Array<[string, stri
 }
 
 describe("relay", () => {
+  it("refuses a client that already holds the most open relays, and frees the slot when one ends", async () => {
+    const held: ServerResponse[] = [];
+    const { base } = await setup(
+      (req, res) => {
+        res.writeHead(200, { "content-type": "text/plain" });
+        if (req.url === "/slow") {
+          res.write("part ");
+          held.push(res);
+        } else res.end("ok");
+      },
+      { maxInFlightPerClient: 1 },
+    );
+    const first = await relayFetch(base, "https/site-a.test/slow");
+    expect(first.status).toBe(200);
+    const second = await relayFetch(base, "https/site-a.test/fast");
+    expect(second.status).toBe(429);
+    expect(second.headers.get("x-girici-error")).toBe("rate_limited");
+    held[0]!.end("done");
+    expect(await first.text()).toBe("part done");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect((await relayFetch(base, "https/site-a.test/fast")).status).toBe(200);
+  });
+
   it("relays a GET and exposes upstream headers in the envelope", async () => {
     const { base } = await setup((_req, res) => {
       res.writeHead(200, { "content-type": "text/plain", "x-upstream": "yes" });

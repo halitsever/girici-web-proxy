@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openDb } from "../src/db/open.ts";
 import { AuthStore } from "../src/auth/store.ts";
 
@@ -9,7 +9,7 @@ function store(): AuthStore {
 const admin = { username: "halit", name: "Halit", email: "h@example.com", password: "pw-123456" };
 
 describe("AuthStore admin", () => {
-  it("starts with no admin and creates one", () => {
+  it("starts with no admin and creates one", async () => {
     const s = store();
     expect(s.hasAdmin()).toBe(false);
     const info = s.createAdmin(admin);
@@ -18,21 +18,21 @@ describe("AuthStore admin", () => {
     expect(s.admin()?.username).toBe("halit");
   });
 
-  it("refuses a second admin", () => {
+  it("refuses a second admin", async () => {
     const s = store();
     s.createAdmin(admin);
     expect(() => s.createAdmin({ ...admin, username: "other" })).toThrow();
   });
 
-  it("verifies login and rejects wrong credentials", () => {
+  it("verifies login and rejects wrong credentials", async () => {
     const s = store();
     s.createAdmin(admin);
-    expect(s.verifyLogin("halit", "pw-123456")?.username).toBe("halit");
-    expect(s.verifyLogin("halit", "nope")).toBeNull();
-    expect(s.verifyLogin("someoneelse", "pw-123456")).toBeNull();
+    expect((await s.verifyLogin("halit", "pw-123456"))?.username).toBe("halit");
+    expect(await s.verifyLogin("halit", "nope")).toBeNull();
+    expect(await s.verifyLogin("someoneelse", "pw-123456")).toBeNull();
   });
 
-  it("updates profile and rotates the secret on password change", () => {
+  it("updates profile and rotates the secret on password change", async () => {
     const s = store();
     const info = s.createAdmin(admin);
     s.updateProfile(info.id, "Halit S", "new@example.com");
@@ -40,12 +40,12 @@ describe("AuthStore admin", () => {
     const before = s.sessionSecret();
     s.changePassword(info.id, "brand-new-pw");
     expect(s.sessionSecret()).not.toBe(before);
-    expect(s.verifyLogin("halit", "brand-new-pw")?.id).toBe(info.id);
+    expect((await s.verifyLogin("halit", "brand-new-pw"))?.id).toBe(info.id);
   });
 });
 
 describe("AuthStore settings", () => {
-  it("keeps a stable session secret and rotates on demand", () => {
+  it("keeps a stable session secret and rotates on demand", async () => {
     const s = store();
     const secret = s.sessionSecret();
     expect(secret).toHaveLength(64);
@@ -53,7 +53,7 @@ describe("AuthStore settings", () => {
     expect(s.rotateSessionSecret()).not.toBe(secret);
   });
 
-  it("warns about shared links by default and checks no browser until asked", () => {
+  it("warns about shared links by default and checks no browser until asked", async () => {
     const s = store();
     expect(s.deepLinkWarning()).toBe(true);
     expect(s.proofOfWork()).toBe(false);
@@ -67,7 +67,7 @@ describe("AuthStore settings", () => {
     expect(s.proofOfWork()).toBe(false);
   });
 
-  it("defaults public access off and toggles it", () => {
+  it("defaults public access off and toggles it", async () => {
     const s = store();
     expect(s.publicAccess()).toBe(false);
     s.setPublicAccess(true);
@@ -78,7 +78,7 @@ describe("AuthStore settings", () => {
 });
 
 describe("AuthStore blocked hosts", () => {
-  it("stores the blocked host list and reads a corrupt value as empty", () => {
+  it("stores the blocked host list and reads a corrupt value as empty", async () => {
     const db = openDb(":memory:");
     const s = new AuthStore(db);
     s.setBlockedHosts(["a.com", "b.com"]);
@@ -89,7 +89,7 @@ describe("AuthStore blocked hosts", () => {
 });
 
 describe("AuthStore sessions", () => {
-  it("revokes sessions on a password change even with a fixed secret", () => {
+  it("revokes sessions on a password change even with a fixed secret", async () => {
     const s = new AuthStore(openDb(":memory:"), "fixed-secret-shared-by-every-replica-0000");
     const info = s.createAdmin(admin);
     expect(s.sessionsValidAfter()).toBe(0);
@@ -99,7 +99,7 @@ describe("AuthStore sessions", () => {
     expect(s.sessionsValidAfter()).toBeGreaterThan(5_000);
   });
 
-  it("keeps the old password and sessions when part of a password change fails", () => {
+  it("keeps the old password and sessions when part of a password change fails", async () => {
     const db = openDb(":memory:");
     const s = new AuthStore(db);
     const info = s.createAdmin(admin);
@@ -107,17 +107,17 @@ describe("AuthStore sessions", () => {
     const secret = s.sessionSecret();
     db.exec("CREATE TRIGGER no_rotate BEFORE UPDATE ON settings BEGIN SELECT RAISE(ABORT, 'disk full'); END");
     expect(() => s.changePassword(info.id, "another-pw-1")).toThrow(/disk full/);
-    expect(s.verifyLogin("halit", admin.password)).not.toBeNull();
-    expect(s.verifyLogin("halit", "another-pw-1")).toBeNull();
+    expect(await s.verifyLogin("halit", admin.password)).not.toBeNull();
+    expect(await s.verifyLogin("halit", "another-pw-1")).toBeNull();
     expect(s.sessionsValidAfter()).toBe(5_000);
     expect(s.sessionSecret()).toBe(secret);
     // The store stays usable: no transaction is left open.
     db.exec("DROP TRIGGER no_rotate");
     s.changePassword(info.id, "another-pw-1");
-    expect(s.verifyLogin("halit", "another-pw-1")).not.toBeNull();
+    expect(await s.verifyLogin("halit", "another-pw-1")).not.toBeNull();
   });
 
-  it("keeps the site secret across password changes and lets the environment fix it", () => {
+  it("keeps the site secret across password changes and lets the environment fix it", async () => {
     const db = openDb(":memory:");
     const s = new AuthStore(db);
     const info = s.createAdmin(admin);
@@ -131,7 +131,7 @@ describe("AuthStore sessions", () => {
     expect(fixed.siteSecret()).toBe("e".repeat(32));
   });
 
-  it("tells when the environment's site secret differs from the one the database kept", () => {
+  it("tells when the environment's site secret differs from the one the database kept", async () => {
     const db = openDb(":memory:");
     expect(new AuthStore(db, undefined, { siteSecret: "e".repeat(32) }).siteSecretDiffers()).toBe(false);
     const stored = new AuthStore(db).siteSecret();
@@ -139,12 +139,23 @@ describe("AuthStore sessions", () => {
     expect(new AuthStore(db, undefined, { siteSecret: stored }).siteSecretDiffers()).toBe(false);
     expect(new AuthStore(db, undefined, { siteSecret: "e".repeat(32) }).siteSecretDiffers()).toBe(true);
   });
+  it("compiles each settings query once however often it runs", () => {
+    const db = openDb(":memory:");
+    const prepare = vi.spyOn(db, "prepare");
+    const s = new AuthStore(db);
+    for (let i = 0; i < 50; i++) {
+      s.publicAccess();
+      s.sessionsValidAfter();
+      s.admin();
+    }
+    expect(prepare.mock.calls.length).toBeLessThanOrEqual(2);
+  });
 
-  it("checks an admin's current password", () => {
+  it("checks an admin's current password", async () => {
     const s = store();
     const info = s.createAdmin(admin);
-    expect(s.checkPassword(info.id, admin.password)).toBe(true);
-    expect(s.checkPassword(info.id, "wrong-pw-123")).toBe(false);
-    expect(s.checkPassword(info.id + 1, admin.password)).toBe(false);
+    expect(await s.checkPassword(info.id, admin.password)).toBe(true);
+    expect(await s.checkPassword(info.id, "wrong-pw-123")).toBe(false);
+    expect(await s.checkPassword(info.id + 1, admin.password)).toBe(false);
   });
 });

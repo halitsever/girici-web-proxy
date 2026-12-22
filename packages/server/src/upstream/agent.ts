@@ -20,8 +20,8 @@ export interface UpstreamAgentOptions {
 export type TunnelDialer = (hostname: string, port: number) => Promise<Socket>;
 
 /**
- * Vets the target before any tunnel opens. A socks5 proxy gets the vetted address, which leaves no room for DNS
- * rebinding; the other kinds expect a name and resolve it themselves.
+ * Vets the target before any tunnel opens. HTTP, HTTPS and socks5 proxies get the vetted address, which leaves no
+ * room for DNS rebinding; only socks5h, chosen for proxy-side DNS, gets the name.
  */
 export function createTunnelDialer(
   proxy: UpstreamProxy,
@@ -36,7 +36,7 @@ export function createTunnelDialer(
     const addresses = await resolveGuarded(deps.lookup, name);
     // Most proxies egress over IPv4 only, so a dual-stack name is pinned to its IPv4 address when it has one.
     const pinned = (addresses.find(({ family }) => family === 4) ?? addresses[0])?.address ?? name;
-    const host = proxy.protocol === "socks5" ? pinned : name;
+    const host = proxy.protocol === "socks5h" ? name : pinned;
     return openTunnel(proxy, { host, port }, { timeout: deps.timeout });
   };
 }

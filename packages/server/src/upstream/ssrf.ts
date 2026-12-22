@@ -29,6 +29,9 @@ export function isPublicAddress(address: string): boolean {
   // ipaddr calls the deprecated IPv4-compatible block (::/96) unicast, but no public host uses it.
   if (bytes.slice(0, 12).every((byte) => byte === 0)) return false;
   if (range === "unicast") return true;
+  // The local-use NAT64 prefix (RFC 8215) may embed the IPv4 address anywhere, so it is never taken as public.
+  if (bytes[0] === 0 && bytes[1] === 0x64 && bytes[2] === 0xff && bytes[3] === 0x9b && bytes[4] === 0 && bytes[5] === 1)
+    return false;
   // NAT64 and 6to4 addresses carry the IPv4 address the packet is really sent to.
   if (range === "rfc6052") return isPublicAddress(bytes.slice(12, 16).join("."));
   if (range === "6to4") return isPublicAddress(bytes.slice(2, 6).join("."));

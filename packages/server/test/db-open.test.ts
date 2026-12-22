@@ -30,21 +30,21 @@ function pragma(db: DatabaseSync, name: string): unknown {
 }
 
 describe("openDb", () => {
-  it("uses WAL with a busy timeout so the reset tool and the server can share the file", () => {
+  it("uses WAL with a busy timeout so the reset tool and the server can share the file", async () => {
     const db = openDb(dbPath());
     expect(pragma(db, "journal_mode")).toBe("wal");
     expect(pragma(db, "busy_timeout")).toBe(5000);
     db.close();
   });
 
-  it("creates a new database at the latest version", () => {
+  it("creates a new database at the latest version", async () => {
     const db = openDb(dbPath());
     expect(pragma(db, "user_version")).toBe(MIGRATIONS.length);
     expect(new AuthStore(db).hasAdmin()).toBe(false);
     db.close();
   });
 
-  it("takes an unversioned database as version 1 and keeps its data", () => {
+  it("takes an unversioned database as version 1 and keeps its data", async () => {
     const path = dbPath();
     const old = new DatabaseSync(path);
     old.exec(UNVERSIONED_SCHEMA);
@@ -57,12 +57,12 @@ describe("openDb", () => {
     const db = openDb(path);
     expect(pragma(db, "user_version")).toBe(MIGRATIONS.length);
     const store = new AuthStore(db);
-    expect(store.verifyLogin("admin", "pw-123456")?.username).toBe("admin");
+    expect((await store.verifyLogin("admin", "pw-123456"))?.username).toBe("admin");
     expect(store.publicAccess()).toBe(true);
     store.close();
   });
 
-  it("brings a version 1 database to version 2 with the traffic table", () => {
+  it("brings a version 1 database to version 2 with the traffic table", async () => {
     const path = dbPath();
     const old = new DatabaseSync(path);
     old.exec(MIGRATIONS[0] ?? "");
@@ -72,7 +72,7 @@ describe("openDb", () => {
 
     const db = openDb(path);
     expect(pragma(db, "user_version")).toBe(2);
-    expect(new AuthStore(db).verifyLogin("admin", "pw-123456")?.username).toBe("admin");
+    expect((await new AuthStore(db).verifyLogin("admin", "pw-123456"))?.username).toBe("admin");
     db.prepare("INSERT INTO traffic_daily (day, requests) VALUES (?, ?)").run("2026-11-01", 4);
     expect(db.prepare("SELECT requests, bytes_down FROM traffic_daily").get()).toEqual({
       requests: 4,
@@ -81,7 +81,7 @@ describe("openDb", () => {
     db.close();
   });
 
-  it("opens the same file again without migrating twice", () => {
+  it("opens the same file again without migrating twice", async () => {
     const path = dbPath();
     openDb(path).close();
     const db = openDb(path);
@@ -89,7 +89,7 @@ describe("openDb", () => {
     db.close();
   });
 
-  it("refuses a database written by a newer Girici", () => {
+  it("refuses a database written by a newer Girici", async () => {
     const path = dbPath();
     const future = new DatabaseSync(path);
     future.exec(`PRAGMA user_version = ${MIGRATIONS.length + 1}`);

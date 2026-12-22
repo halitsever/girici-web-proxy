@@ -5,6 +5,7 @@ import { Router, type Request, type Response } from "express";
 import { request, type Dispatcher } from "undici";
 import { spendOf } from "../http/bandwidth.ts";
 import { clientKey } from "../http/client-ip.ts";
+import { PerClientCount } from "../http/per-client-count.ts";
 import { isOwnHost } from "../http/origin.ts";
 import { sendRelayError } from "../http/relay-error.ts";
 import { ByteCounter, type Direction, NO_OBSERVER, type RelayObserver } from "../http/relay-observer.ts";
@@ -25,17 +26,29 @@ export interface RelayOptions {
   /** Subdomain mode's domain without port, which the relay never opens. */
   siteDomain?: string;
   observer?: RelayObserver;
+  /** Open relays one client may hold at once; the rate limit alone lets long streams pile up. */
+  maxInFlightPerClient?: number;
 }
 
 const TUNNELED_METHOD = /^[A-Z]+$/;
 const BLOCKED_METHODS = new Set(["CONNECT", "TRACE", "TRACK"]);
 const NULL_BODY_STATUSES = new Set([204, 304]);
+const DEFAULT_IN_FLIGHT = 256;
 
 export function relayRouter(options: RelayOptions): Router {
   const router = Router();
   const onProxyFailure = proxyFailureLog(options.logger);
+  const inFlight = new PerClientCount();
+  const max = options.maxInFlightPerClient ?? DEFAULT_IN_FLIGHT;
   // Mounted by prefix so Express never percent-decodes the target path.
   router.use("/_g/r", (req, res, next) => {
+    const key = clientKey(req.ip ?? "?");
+    if (!inFlight.take(key, max)) {
+      res.setHeader("Retry-After", "1");
+      sendRelayError(res, "rate_limited", 429);
+      return;
+    }
+    res.once("close", () => inFlight.release(key));
     relay(req, res, options, onProxyFailure).catch(next);
   });
   return router;

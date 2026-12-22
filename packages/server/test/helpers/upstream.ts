@@ -59,6 +59,7 @@ export async function startRelay(options: {
   observer?: RelayObserver;
   /** Runs ahead of the relay, as the app's gates do. */
   before?: RequestHandler;
+  maxInFlightPerClient?: number;
 }): Promise<{ base: string; close(): Promise<void> }> {
   const lines = options.logLines;
   const logger = lines ? createLogger("warn", (line) => lines.push(line)) : createLogger("error", () => {});
@@ -80,6 +81,7 @@ export async function startRelay(options: {
       blocklist: options.blocklist,
       siteDomain: options.siteDomain,
       observer: options.observer,
+      maxInFlightPerClient: options.maxInFlightPerClient,
     }),
   );
   app.use(errorHandler(logger));

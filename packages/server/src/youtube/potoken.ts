@@ -2,6 +2,8 @@
 export interface PoSession {
   mint(contentBinding: string): Promise<string>;
   expiresAt: number;
+  /** Frees whatever the session holds; called once a newer session replaces it. */
+  close?(): void;
 }
 
 export type CreateSession = () => Promise<PoSession>;
@@ -44,6 +46,7 @@ export class PoTokenMinter {
     if (!this.#pending) {
       this.#pending = this.#createSession().then(
         (session) => {
+          this.#current?.close?.();
           this.#current = session;
           this.#expiresAt = session.expiresAt;
           this.#pending = null;

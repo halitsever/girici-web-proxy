@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync, StatementSync } from "node:sqlite";
 import type { LogoType } from "../brand/logo.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
@@ -40,6 +40,8 @@ export class AuthStore {
   readonly #db: DatabaseSync;
   readonly #secretOverride: string | undefined;
   readonly #siteSecretOverride: string | undefined;
+  // The gates read settings several times per proxied request, so each statement is compiled once.
+  readonly #statements = new Map<string, StatementSync>();
 
   constructor(db: DatabaseSync, secretOverride?: string, options: { siteSecret?: string } = {}) {
     this.#db = db;
@@ -53,7 +55,7 @@ export class AuthStore {
 
   /** Throws when the database cannot be read. */
   ping(): void {
-    this.#db.prepare("SELECT count(*) FROM settings").get();
+    this.#prepare("SELECT count(*) FROM settings").get();
   }
 
   hasAdmin(): boolean {
@@ -68,37 +70,37 @@ export class AuthStore {
   createAdmin(input: NewAdmin): AdminInfo {
     if (this.hasAdmin()) throw new Error("admin already exists");
     const { hash, salt } = hashPassword(input.password);
-    const result = this.#db
-      .prepare("INSERT INTO admins (username, name, email, pw_hash, pw_salt, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(input.username, input.name, input.email, hash, salt, Date.now());
+    const result = this.#prepare(
+      "INSERT INTO admins (username, name, email, pw_hash, pw_salt, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(input.username, input.name, input.email, hash, salt, Date.now());
     return { id: Number(result.lastInsertRowid), username: input.username, name: input.name, email: input.email };
   }
 
-  verifyLogin(username: string, password: string): AdminInfo | null {
+  async verifyLogin(username: string, password: string): Promise<AdminInfo | null> {
     const row = this.#adminRow();
     if (!row || row.username !== username) {
       // An unknown name still pays for one scrypt, so the response time does not reveal the username.
       const dummy = dummyHash();
-      verifyPassword(password, dummy.hash, dummy.salt);
+      await verifyPassword(password, dummy.hash, dummy.salt);
       return null;
     }
-    if (!verifyPassword(password, row.pw_hash, row.pw_salt)) return null;
+    if (!(await verifyPassword(password, row.pw_hash, row.pw_salt))) return null;
     return { id: row.id, username: row.username, name: row.name, email: row.email };
   }
 
   /** Confirms a signed-in admin's password before a sensitive change; an unknown id still runs scrypt. */
-  checkPassword(id: number, password: string): boolean {
+  async checkPassword(id: number, password: string): Promise<boolean> {
     const row = this.#adminRow();
     if (!row || row.id !== id) {
       const dummy = dummyHash();
-      verifyPassword(password, dummy.hash, dummy.salt);
+      await verifyPassword(password, dummy.hash, dummy.salt);
       return false;
     }
     return verifyPassword(password, row.pw_hash, row.pw_salt);
   }
 
   updateProfile(id: number, name: string, email: string): void {
-    this.#db.prepare("UPDATE admins SET name = ?, email = ? WHERE id = ?").run(name, email, id);
+    this.#prepare("UPDATE admins SET name = ?, email = ? WHERE id = ?").run(name, email, id);
   }
 
   /** Logs every device out; revocation also covers a fixed GIRICI_SESSION_SECRET, which cannot rotate. */
@@ -106,7 +108,7 @@ export class AuthStore {
     const { hash, salt } = hashPassword(password);
     // All or nothing: a new password with the old sessions still valid would leave a stolen session alive.
     this.#transaction(() => {
-      this.#db.prepare("UPDATE admins SET pw_hash = ?, pw_salt = ? WHERE id = ?").run(hash, salt, id);
+      this.#prepare("UPDATE admins SET pw_hash = ?, pw_salt = ? WHERE id = ?").run(hash, salt, id);
       this.revokeSessions();
       this.rotateSessionSecret();
     });
@@ -143,9 +145,9 @@ export class AuthStore {
     const existing = this.#setting("site_secret");
     if (existing) return existing;
     // Another process on the same database may have written one first; the stored value wins.
-    this.#db
-      .prepare("INSERT INTO settings (key, value) VALUES ('site_secret', ?) ON CONFLICT(key) DO NOTHING")
-      .run(randomBytes(32).toString("hex"));
+    this.#prepare("INSERT INTO settings (key, value) VALUES ('site_secret', ?) ON CONFLICT(key) DO NOTHING").run(
+      randomBytes(32).toString("hex"),
+    );
     return this.#setting("site_secret") as string;
   }
 
@@ -211,7 +213,7 @@ export class AuthStore {
   }
 
   setBrandName(name: string | null): void {
-    if (name === null) this.#db.prepare("DELETE FROM settings WHERE key = 'brand_name'").run();
+    if (name === null) this.#prepare("DELETE FROM settings WHERE key = 'brand_name'").run();
     else this.#setSetting("brand_name", name);
   }
 
@@ -230,8 +232,17 @@ export class AuthStore {
   }
 
   setBrandLogo(meta: { type: LogoType; sha256: string } | null): void {
-    if (meta === null) this.#db.prepare("DELETE FROM settings WHERE key = 'brand_logo'").run();
+    if (meta === null) this.#prepare("DELETE FROM settings WHERE key = 'brand_logo'").run();
     else this.#setSetting("brand_logo", JSON.stringify(meta));
+  }
+
+  #prepare(sql: string): StatementSync {
+    let statement = this.#statements.get(sql);
+    if (!statement) {
+      statement = this.#db.prepare(sql);
+      this.#statements.set(sql, statement);
+    }
+    return statement;
   }
 
   #transaction(work: () => void): void {
@@ -246,18 +257,18 @@ export class AuthStore {
   }
 
   #adminRow(): AdminRow | null {
-    const row = this.#db.prepare("SELECT * FROM admins ORDER BY id LIMIT 1").get() as AdminRow | undefined;
+    const row = this.#prepare("SELECT * FROM admins ORDER BY id LIMIT 1").get() as AdminRow | undefined;
     return row ?? null;
   }
 
   #setting(key: string): string | null {
-    const row = this.#db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined;
+    const row = this.#prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined;
     return row ? row.value : null;
   }
 
   #setSetting(key: string, value: string): void {
-    this.#db
-      .prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-      .run(key, value);
+    this.#prepare(
+      "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    ).run(key, value);
   }
 }

@@ -26,6 +26,14 @@ describe("rateLimiter", () => {
     vi.advanceTimersByTime(1001);
     expect(allow("a")).toBe(true);
   });
+
+  it("stays linear under a flood of distinct clients", () => {
+    vi.useRealTimers();
+    const allow = rateLimiter({ windowMs: 60_000, max: 1 });
+    const started = performance.now();
+    for (let i = 0; i < 30_000; i++) allow(`k${i}`);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });
 
 describe("tokenBucket", () => {

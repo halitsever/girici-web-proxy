@@ -1,8 +1,10 @@
 import type { SiteDomain } from "@girici/engine/shared";
 import express, { Router, type NextFunction, type Request, type Response } from "express";
+import { rateLimit } from "express-rate-limit";
 import { clearSession, issueSession } from "../auth/cookie.ts";
 import { addSiteSession, sessionAdmin } from "../auth/gate.ts";
 import { generateSetupCode, setupCodeMatches } from "../auth/setup-code.ts";
+import { PasswordBusyError } from "../auth/password.ts";
 import type { AuthStore } from "../auth/store.ts";
 import { clientKey } from "../http/client-ip.ts";
 import { isOwnHost } from "../http/origin.ts";
@@ -32,7 +34,6 @@ export function authRouter(store: AuthStore, options: AuthRouterOptions = {}): R
   const router = Router({ caseSensitive: true, strict: true });
   const json = express.json({ limit: "8kb" });
   const allowSetup = rateLimiter({ windowMs: 60_000, max: 5 });
-  const allowLogin = rateLimiter({ windowMs: 60_000, max: options.loginMax ?? 5 });
   const setupCode = options.setupToken ?? generateSetupCode();
   // The UI reads the state on every load and navigation, so this sits well above what a person can click.
   const limitState = limitByClient(tokenBucket({ perMinute: options.statePerMinute ?? 300 }));
@@ -65,14 +66,35 @@ export function authRouter(store: AuthStore, options: AuthRouterOptions = {}): R
     res.json(state(store, true, options.siteDomain));
   });
 
-  router.post("/_g/login", json, (req, res) => {
-    if (!guard(req, res, allowLogin)) return;
+  // Ahead of the body parser, so a refused caller costs neither parsing nor scrypt. Keyed by /64 like the other limits.
+  const loginRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: options.loginMax ?? 5,
+    keyGenerator: (req) => clientKey(req.ip ?? "?"),
+    standardHeaders: false,
+    legacyHeaders: false,
+    validate: false,
+    handler: (_req, res) => res.status(429).end(),
+  });
+  const ownOrigin = (req: Request, res: Response, next: NextFunction) => {
+    if (isOwnHost(req.get("origin"), req.get("host"))) next();
+    else res.status(403).end();
+  };
+  router.post("/_g/login", ownOrigin, loginRateLimit, json, async (req, res) => {
     const body = req.body as { username?: unknown; password?: unknown };
     if (typeof body?.username !== "string" || typeof body?.password !== "string") {
       res.status(400).end();
       return;
     }
-    const admin = store.verifyLogin(body.username, body.password);
+    let admin;
+    try {
+      admin = await store.verifyLogin(body.username, body.password);
+    } catch (err) {
+      if (!(err instanceof PasswordBusyError)) throw err;
+      res.setHeader("Retry-After", "1");
+      res.status(429).end();
+      return;
+    }
     if (!admin) {
       res.status(401).end();
       return;
@@ -81,10 +103,6 @@ export function authRouter(store: AuthStore, options: AuthRouterOptions = {}): R
     res.json(state(store, true, options.siteDomain));
   });
 
-  const ownOrigin = (req: Request, res: Response, next: NextFunction) => {
-    if (isOwnHost(req.get("origin"), req.get("host"))) next();
-    else res.status(403).end();
-  };
   router.post("/_g/logout", ownOrigin, express.json({ limit: "1kb" }), (req, res) => {
     // Revoking needs a live session, so a stray request cannot sign the admin out of every device.
     const everywhere = (req.body as { everywhere?: unknown } | undefined)?.everywhere === true;
