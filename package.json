@@ -26,6 +26,7 @@
     "docs:preview": "vitepress preview docs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:coverage": "npm run build:lib -w @girici/engine && COVERAGE=1 vitest run --coverage",
     "test:e2e": "npm run build -w @girici/engine && npm run build -w @girici/web && playwright test",
     "test:smoke": "SMOKE=1 npm run test:e2e -- --project=chromium smoke",
     "dev:engine": "npm run dev -w @girici/engine"
@@ -36,6 +37,7 @@
     "@playwright/test": "^1.66.0",
     "@semantic-release/exec": "^7.1.0",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
     "eslint": "^10.17.0",
