@@ -3,6 +3,9 @@ import { rewriteCss } from "../src/rewrite/css.ts";
 import { rewriteJs } from "../src/rewrite/js.ts";
 import { cacheKey, RewriteMemo } from "../src/sw/rewrite-cache.ts";
 
+// Coverage instrumentation slows the rewriters several times over; the budgets still catch a gross regression.
+const slowdown = process.env.COVERAGE ? 5 : 1;
+
 describe("rewrite performance", () => {
   it("rewrites a base.js-sized bundle within budget", () => {
     const chunk =
@@ -11,7 +14,7 @@ describe("rewrite performance", () => {
     const started = performance.now();
     const output = rewriteJs(source, { standalone: true });
     // A generous bound: locally ~300ms, so it still catches a gross regression without flaking on a loaded CI runner.
-    expect(performance.now() - started).toBeLessThan(5000);
+    expect(performance.now() - started).toBeLessThan(5000 * slowdown);
     expect(output).toContain("__g$.L(location)");
   });
 
@@ -23,7 +26,7 @@ describe("rewrite performance", () => {
     const started = performance.now();
     const output = rewriteCss(source, new URL("https://s.test/a.css"), "http://p.test");
     // Locally ~150ms; a scan that allocates at every character took over 1.5s.
-    expect(performance.now() - started).toBeLessThan(1000);
+    expect(performance.now() - started).toBeLessThan(1000 * slowdown);
     expect(output).toContain('url("/~/https/s.test/img/icon.png")');
   });
 
