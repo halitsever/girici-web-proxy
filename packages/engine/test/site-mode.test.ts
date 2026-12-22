@@ -199,4 +199,17 @@ describe("SiteModeService", () => {
     expect(calls[0]).toMatchObject({ method: "POST", body: '{"site":"https://site-a.test"}' });
     expect(new Headers(calls[0]?.headers).get("content-type")).toBe("application/json");
   });
+
+  it("remembers a bounded number of reported sites", async () => {
+    const service = make({ respond: () => Response.json(answer) });
+    await service.ready();
+    for (let i = 0; i < 600; i++) service.learnSite(`https://site-${i}.test`);
+    await Promise.resolve();
+    calls.length = 0;
+    // The first site fell out of the memo, so it is reported again; a recent one is not.
+    service.learnSite("https://site-0.test");
+    service.learnSite("https://site-599.test");
+    await Promise.resolve();
+    expect(calls).toHaveLength(1);
+  });
 });

@@ -20,6 +20,8 @@ import type { CookieSnapshot } from "./protocol.ts";
 // made it, so these run on that site's cookies in that page's realm, whose built-ins it may have replaced.
 
 const MAX_AGE = /^-?\d+$/;
+// The jar's own limit on name plus value; a longer cookie must not show in document.cookie even briefly.
+const MAX_COOKIE = 4096;
 
 /** Parses a document.cookie assignment as browsers do for scripts; null when a script may not set it. */
 export function parseScriptCookie(input: string, url: URL, now: number): CookieSnapshot | null {
@@ -29,6 +31,7 @@ export function parseScriptCookie(input: string, url: URL, now: number): CookieS
   const name = separator < 0 ? "" : trim(sliceOf(pair, 0, separator));
   const value = trim(separator < 0 ? pair : sliceOf(pair, separator + 1));
   if (!name && !value) return null;
+  if (name.length + value.length > MAX_COOKIE) return null;
 
   const host = lowerCase(urlPart(url, "hostname"));
   let domain: string | null = null;
@@ -53,6 +56,10 @@ export function parseScriptCookie(input: string, url: URL, now: number): CookieS
   }
   if (domain !== null && !domainMatches(host, domain)) return null;
   if (secure && urlPart(url, "protocol") !== "https:") return null;
+  // Browsers enforce the name prefixes for scripts too, so the mirror refuses what the jar would.
+  const lowered = lowerCase(name);
+  if ((startsWith(lowered, "__secure-") || startsWith(lowered, "__host-")) && !secure) return null;
+  if (startsWith(lowered, "__host-") && (domain !== null || path !== "/")) return null;
   if (maxAge !== null) expires = maxAge <= 0 ? 0 : now + maxAge * 1000;
   return {
     __proto__: null,

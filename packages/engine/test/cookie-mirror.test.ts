@@ -29,6 +29,20 @@ describe("parseScriptCookie", () => {
       expect(parseScriptCookie(input, page, now)).toBeNull();
     }
   });
+
+  it("enforces the __Secure- and __Host- prefixes and the size limit", () => {
+    for (const input of [
+      "__Secure-a=1",
+      "__Host-a=1; Secure",
+      "__Host-a=1; Secure; Path=/; Domain=site.test",
+      "__host-a=1; Path=/",
+      `big=${"x".repeat(4100)}`,
+    ]) {
+      expect(parseScriptCookie(input, page, now), input).toBeNull();
+    }
+    expect(parseScriptCookie("__Secure-a=1; Secure", page, now)?.name).toBe("__Secure-a");
+    expect(parseScriptCookie("__Host-a=1; Secure; Path=/", page, now)?.name).toBe("__Host-a");
+  });
 });
 
 describe("cookieString", () => {

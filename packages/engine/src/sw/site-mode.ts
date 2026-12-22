@@ -173,6 +173,8 @@ export class SiteModeService {
   /** Tells the server once per worker life, so the root can list the site for clearing. */
   learnSite(site: string): void {
     if (this.#learned.has(site)) return;
+    // Bounded like the host memo: a site forgotten here is only reported again.
+    if (this.#learned.size >= HOST_MEMO_LIMIT) this.#learned.delete(this.#learned.values().next().value as string);
     this.#learned.add(site);
     const report: SiteReport = { site };
     const forget = () => void this.#learned.delete(site);

@@ -91,7 +91,7 @@ const PAGE = runInNewContext("({ Promise, Object, Array })") as {
 type CookieItem = { name: string; value: string };
 interface CookieStoreShim {
   get(name: unknown): Promise<CookieItem | null>;
-  getAll(): Promise<CookieItem[]>;
+  getAll(name?: unknown): Promise<CookieItem[]>;
   set(name: unknown, value?: unknown): Promise<void>;
   delete(name: unknown): Promise<void>;
 }
@@ -109,6 +109,42 @@ describe("installStorageIsolation", () => {
     expect(await store.get("theme")).toEqual({ name: "theme", value: "dark" });
     expect(await store.get({ name: "session" })).toEqual({ name: "session", value: "abc" });
     expect(await store.get("none")).toBeNull();
+  });
+
+  it("filters getAll by name and reads a pair without = as an empty name", async () => {
+    const { win, store } = cookieStoreWin({ cookie: "a=1; b=2; bare" });
+    installStorageIsolation(win, ctxFor("https://site.test/x/y"), () => prefixFor("https://site.test"));
+    expect(await store.getAll("b")).toEqual([{ name: "b", value: "2" }]);
+    expect(await store.getAll({ name: "a" })).toEqual([{ name: "a", value: "1" }]);
+    expect(await store.getAll()).toHaveLength(3);
+    expect(await store.get("")).toEqual({ name: "", value: "bare" });
+  });
+
+  it("writes cookieStore.set and delete with the spec's defaults and the options given", async () => {
+    const writes: string[] = [];
+    const document = {
+      get cookie() {
+        return "";
+      },
+      set cookie(line: string) {
+        writes.push(line);
+      },
+    };
+    const { win, store } = cookieStoreWin(document);
+    installStorageIsolation(win, ctxFor("https://site.test/deep/page"), () => prefixFor("https://site.test"));
+    await store.set("a", "1");
+    await store.set({
+      name: "b",
+      value: "2",
+      path: "/p",
+      domain: "site.test",
+      sameSite: "lax",
+      expires: Date.now() + 60_500,
+    } as never);
+    await store.delete({ name: "b", path: "/p", domain: "site.test" });
+    expect(writes[0]).toBe("a=1; path=/; samesite=strict");
+    expect(writes[1]).toBe("b=2; path=/p; domain=site.test; max-age=61; samesite=lax");
+    expect(writes[2]).toBe("b=; max-age=0; path=/p; domain=site.test");
   });
 
   it("keeps cookieStore on the mirror for a store the next document of the window gets", async () => {
@@ -262,7 +298,7 @@ describe("installStorageIsolation", () => {
       [
         { name: `${secret}a`, value: "1" },
         { name: `${secret}b`, value: `${secret}2` },
-        { name: `${secret}`, value: `${secret}c` },
+        { name: "", value: `${secret}c` },
       ],
       undefined,
       undefined,
@@ -273,9 +309,9 @@ describe("installStorageIsolation", () => {
     expect(Object.getPrototypeOf(answers[2])).toBe(PAGE.Array.prototype);
     expect(store.get("x")).toBeInstanceOf(PAGE.Promise);
     expect(writes).toEqual([
-      `${secret}c=${secret}3; path=/${secret}/page`,
-      `${secret}d=${secret}4; path=/${secret}/page`,
-      `${secret}a=; expires=Thu, 01 Jan 1970 00:00:00 GMT`,
+      `${secret}c=${secret}3; path=/; samesite=strict`,
+      `${secret}d=${secret}4; path=/; samesite=strict`,
+      `${secret}a=; max-age=0; path=/`,
     ]);
   });
 
