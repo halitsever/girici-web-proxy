@@ -26,9 +26,9 @@
     "esbuild": "^0.28.2",
     "htmlparser2": "^12.0.0",
     "idb": "^8.0.4",
-    "magic-string": "^1.4.5",
-    "meriyah": "^7.4.1",
+    "magic-string": "^1.5.0",
+    "meriyah": "^7.4.6",
     "tldts": "^7.4.19",
-    "tough-cookie": "^6.0.2"
+    "tough-cookie": "^6.1.1"
   }
 }

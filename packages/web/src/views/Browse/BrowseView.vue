@@ -353,8 +353,7 @@ onUnmounted(() => {
         <span v-if="error" role="alert" class="text-gi-danger">{{ error }}</span>
         <span v-else-if="success" class="text-gi-success">{{ success }}</span>
         <span v-else-if="preview" class="truncate text-gi-subtle">
-          <span class="text-[#d4d4d8]">{{ preview.host }}</span
-          ><span class="text-[#6e90ff]">{{ preview.route }}</span
+          <span class="text-[#d4d4d8]">{{ preview.host }}</span><span class="text-[#6e90ff]">{{ preview.route }}</span
           >{{ preview.rest }}
         </span>
         <!-- Keys mean nothing on a touch screen. -->
