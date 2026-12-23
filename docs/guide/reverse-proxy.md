@@ -163,6 +163,9 @@ zone:
 
 Cloudflare terminates TLS, so Cloudflare can see all proxied traffic. See the [threat model](/guide/threat-model).
 
+If the hostname shows error 1033, `cloudflared` is not connected or DNS points at another tunnel. See
+[Cloudflare Tunnel error 1033](/blog/cloudflare-tunnel-error-1033) for the checks.
+
 ## Subdomain mode
 
 In [subdomain mode](/guide/subdomain-mode) the proxy serves `proxy.example` and every host under it to the same
