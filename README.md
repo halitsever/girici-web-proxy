@@ -32,10 +32,10 @@ that you run with Docker on your own server.
 <img src="https://halitsever-api.vercel.app/api/details"/>
 </div>
 
-- [**Http/Https Support**](#) - http/https protocols are supported
-- [**Can run inside docker**](#) - you can run girici inside of container
-- [**Fancy UI**](#) - looking good ui for surfing on internet without restriction
-- [**Use internet of server**](#) - you can install girici on server and you can use server's internet as web proxy
+- [**Http/Https Support**](https://projects.halit.org/girici-web-proxy/guide/how-it-works) - http/https protocols are supported
+- [**Can run inside docker**](https://projects.halit.org/girici-web-proxy/guide/docker) - you can run girici inside of container
+- [**Fancy UI**](https://projects.halit.org/girici-web-proxy/guide/getting-started) - looking good ui for surfing on internet without restriction
+- [**Use internet of server**](https://projects.halit.org/girici-web-proxy/guide/cloud-platforms) - you can install girici on server and you can use server's internet as web proxy
 
 Girici runs on a server you control and lets you browse other sites through it. Pages open from Girici's own
 address, and a service worker in your browser rewrites them so links, forms, logins, media and WebSockets keep
