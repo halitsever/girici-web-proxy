@@ -2,7 +2,7 @@
 title: "Is Proxyium Safe? What It Logs, and 6 Proxyium Alternatives"
 titleTemplate: false
 description: "Proxyium is free, but it can read what you open and its policy mentions 60-day logs. What that means, and six free alternatives compared by what they log."
-headline: "Proxyium alternatives, and what each one logs"
+headline: "Is Proxyium safe? 6 Proxyium alternatives, and what each one logs"
 date: "2026-11-28"
 updated: "2026-12-24"
 keyword: "proxyium alternative"
