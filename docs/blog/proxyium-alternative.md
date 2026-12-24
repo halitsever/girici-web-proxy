@@ -1,17 +1,17 @@
 ---
-title: "Proxyium Alternatives: 6 Free Web Proxies and a Self-Hosted One"
+title: "Is Proxyium Safe? What It Logs, and 6 Proxyium Alternatives"
 titleTemplate: false
-description: "Proxyium alternatives checked on their own pages: ProxySite, CroxyProxy, BlockAway, hide.me, ProxFree and 4everproxy, what each logs, and a self-hosted one."
+description: "Proxyium is free, but it can read what you open and its policy mentions 60-day logs. What that means, and six free alternatives compared by what they log."
 headline: "Proxyium alternatives, and what each one logs"
 date: "2026-11-28"
-updated: "2026-12-08"
+updated: "2026-12-24"
 keyword: "proxyium alternative"
-faq: [{"q": "What is a good Proxyium alternative?", "a": "ProxySite, CroxyProxy, BlockAway, hide.me's free proxy, ProxFree and 4everproxy all work the same way as Proxyium. They differ in server locations and in what their privacy policies say they log. If you want an operator you know, run your own web proxy, such as Girici."}, {"q": "Is Proxyium free?", "a": "Its home page says it is absolutely free and offers servers in Poland/France, the United States and Singapore."}, {"q": "Does Proxyium keep logs?", "a": "Its privacy policy says its log files record IP addresses, browser type, ISP and timestamps, and that it aims to keep what law enforcement inquiries need for 60 days from the date of access."}, {"q": "Can a web proxy operator see my passwords?", "a": "Yes, any web proxy can. It fetches the site on its own server, so it can read what you type, including passwords and cookies."}]
+faq: [{"q": "Is Proxyium safe?", "a": "It is fine for opening a public page you would not mind the operator seeing. It is not a place to sign in: like any web proxy, it can read the pages, passwords and cookies that pass through it, and its privacy policy describes logs with your IP address."}, {"q": "What is a good Proxyium alternative?", "a": "ProxySite, CroxyProxy, BlockAway, hide.me's free proxy, ProxFree and 4everproxy all work the same way as Proxyium. They differ in server locations and in what their privacy policies say they log. If you want an operator you know, run your own web proxy, such as Girici."}, {"q": "Is Proxyium free?", "a": "Its home page says it is absolutely free and offers servers in Poland/France, the United States and Singapore."}, {"q": "Does Proxyium keep logs?", "a": "Its privacy policy says its log files record IP addresses, browser type, ISP and timestamps, and that it aims to keep what law enforcement inquiries need for 60 days from the date of access."}, {"q": "Can a web proxy operator see my passwords?", "a": "Yes, any web proxy can. It fetches the site on its own server, so it can read what you type, including passwords and cookies."}]
 ---
 
 # Proxyium alternatives, and what each one logs
 
-<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time>, updated <time datetime="2026-12-08">8 December 2026</time></p>
+<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time>, updated <time datetime="2026-12-24">24 December 2026</time></p>
 
 <p class="lead">The free web proxies closest to Proxyium are ProxySite, CroxyProxy, BlockAway, hide.me's free proxy, ProxFree and 4everproxy. They all work the same way: you paste an address and their server fetches the page for you. What sets them apart is where their servers are and what their privacy policies say they log. If you would rather know the operator, the other alternative is a web proxy you run yourself.</p>
 
@@ -30,9 +30,19 @@ Everything in this table comes from each service's home page and privacy policy,
 | 4everproxy | 10 servers in Europe, North America, Asia and Australia, plus a separate exit IP choice | No logs of browsing history or URLs visited; may use third-party advertising partners on the proxy |
 | Girici (self-hosted) | Wherever your server is | Whatever you configure; by default no target URLs, cookies or tokens |
 
+## Is Proxyium safe?
+
+It depends on what you open through it.
+
+- **Reading a public page:** the site you visit sees Proxyium's IP address instead of yours. Proxyium sees both your IP address and the page.
+- **Signing in, paying or uploading private files:** don't. The page is fetched on Proxyium's server, so the operator is able to read passwords, cookies and form data. The padlock in your browser covers the connection to Proxyium, not the whole way to the site.
+- **Staying anonymous:** the privacy policy describes log files with IP addresses and timestamps, so it hides you from the site, not from Proxyium.
+
+The first two points hold for any web proxy, the six alternatives above included; the [section on public web proxies](#what-any-public-web-proxy-can-see) explains why. What gets logged differs, so check the table.
+
 ## What Proxyium says about itself
 
-From Proxyium's home page:
+From Proxyium's home page, read again on 24 December 2026:
 
 - It calls itself a "free web proxy" for browsing "fast & anonymously" and says it "is absolutely free".
 - It offers three server locations: Poland/France (marked fast), the United States and Singapore (both marked slow).
@@ -102,6 +112,10 @@ What you get by default:
 [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted) compares the two in more detail.
 
 ## FAQ
+
+### Is Proxyium safe?
+
+It is fine for opening a public page you would not mind the operator seeing. It is not a place to sign in: like any web proxy, it can read the pages, passwords and cookies that pass through it, and its privacy policy describes logs with your IP address.
 
 ### What is a good Proxyium alternative?
 
