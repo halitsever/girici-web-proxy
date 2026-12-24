@@ -22,7 +22,7 @@ Error 1033 means Cloudflare found no healthy cloudflared connector for your host
 
 ## [Proxyium alternatives, and what each one logs](/blog/proxyium-alternative)
 
-Proxyium alternatives checked on their own pages: ProxySite, CroxyProxy, BlockAway, hide.me, ProxFree and 4everproxy, what each logs, and a self-hosted one.
+Proxyium is free, but it can read what you open and its policy mentions 60-day logs. What that means, and six free alternatives compared by what they log.
 
 ## [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted)
 
