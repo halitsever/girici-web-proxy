@@ -24,6 +24,10 @@ Error 1033 means Cloudflare found no healthy cloudflared connector for your host
 
 Proxyium is free, but it can read what you open and its policy mentions 60-day logs. What that means, and six free alternatives compared by what they log.
 
+## [Ultraviolet proxy is archived: what to use instead](/blog/ultraviolet-proxy)
+
+Ultraviolet stopped in November 2026. How to move to Scramjet, where the two differ from Girici, and which one to pick.
+
 ## [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted)
 
 Free online web proxies cost nothing to open but someone else sees your traffic. What a self-hosted web proxy changes, what it costs, and how to choose.
