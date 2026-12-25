@@ -108,6 +108,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: "YouTube through a web proxy", link: "/blog/youtube-web-proxy" },
       { text: "Cloudflare Tunnel error 1033", link: "/blog/cloudflare-tunnel-error-1033" },
       { text: "Proxyium alternatives", link: "/blog/proxyium-alternative" },
+      { text: "Ultraviolet proxy alternatives", link: "/blog/ultraviolet-proxy" },
       { text: "Free web proxies vs self-hosted", link: "/blog/free-online-web-proxy-vs-self-hosted" },
       { text: "Cloudflare Tunnel and WebSockets", link: "/blog/cloudflare-tunnel-websocket" },
       { text: "Create a web proxy with Docker", link: "/blog/create-web-proxy-server-docker" },
