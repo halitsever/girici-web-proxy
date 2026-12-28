@@ -23,6 +23,8 @@ you run a public instance or sign in to accounts through someone else's.
 - **Access.** Once the admin exists, the relay needs a signed-in session unless the admin turns on public access. A
   fresh instance can only be claimed with the setup code from the server log. Account changes ask for the current
   password.
+- **AI assistants.** The [MCP server](/guide/mcp) is off until the admin makes a token. The token lets an assistant read
+  public pages through the same target checks as the relay, and opens neither the admin API nor anyone's cookies.
 - **Cross-site requests to Girici itself.** The relay and the admin API refuse requests from other origins.
 - **Abuse limits.** Per-client rate limits on the relay and on sign-in, a cap on WebSockets per client, and a blocked
   sites list.

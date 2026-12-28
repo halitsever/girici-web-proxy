@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const tr: Messages = {
   "nav.browse": "Gezinti",
   "nav.settings": "Ayarlar",
+  "nav.mcp": "MCP",
   "nav.account": "Hesap",
   "footer.source": "Kaynak",
   "footer.sourceCode": "Kaynak kodu · AGPL-3.0",
@@ -95,6 +96,25 @@ export const tr: Messages = {
   "account.saveFailed": "Kaydedilemedi.",
   "account.passwordFailed": "Parola değiştirilemedi.",
 
+  "mcp.title": "MCP sunucusu",
+  "mcp.lead": "Claude ya da Cursor gibi yapay zeka asistanları web sayfalarını bu sunucu üzerinden okuyabilir.",
+  "mcp.token": "Erişim anahtarı",
+  "mcp.newToken": "Yeni anahtar",
+  "mcp.once": "Şimdi kopyalayın, bir daha gösterilmeyecek.",
+  "mcp.off": "MCP sunucusu kapalı. Açmak için bir anahtar oluşturun.",
+  "mcp.on": "MCP sunucusu açık. Anahtarın oluşturulma tarihi: {date}. Yeni bir anahtar bunun yerine geçer.",
+  "mcp.create": "Anahtar oluştur",
+  "mcp.renew": "Yeni anahtar oluştur",
+  "mcp.remove": "Kapat",
+  "mcp.connect": "Asistan bağlayın",
+  "mcp.connectHelp": "Örneklerde TOKEN yazan yere kendi anahtarınızı koyun.",
+  "mcp.address": "Sunucu adresi",
+  "mcp.otherApps": "Cursor ve diğer uygulamalar",
+  "mcp.copy": "Kopyala",
+  "mcp.copied": "Kopyalandı",
+  "mcp.limits":
+    "Anahtara sahip olan herkes bu sunucu üzerinden herkese açık sayfaları okuyabilir. Asistanlar çerezlerinizi ve oturumlarınızı kullanamaz, engellenen siteler de engelli kalır.",
+
   "error.passwordFirst": "Önce mevcut parolanızı girin.",
   "error.wrongPassword":
     "Mevcut parola yanlış. Unuttuysanız sunucuda node reset-admin-password.js komutunu çalıştırın.",
@@ -124,6 +144,8 @@ export const tr: Messages = {
   "error.siteClear": "Site verileri temizlenemedi.",
   "error.legacyRemove": "Eski site verileri kaldırılamadı.",
   "error.status": "Durum yüklenemedi.",
+  "error.mcpLoad": "MCP ayarları yüklenemedi.",
+  "error.mcpSave": "MCP ayarları değiştirilemedi.",
 
   "settings.title": "Ayarlar",
   "settings.lead": "Girici'nin ziyaret ettiğiniz siteleri nasıl açacağı ve işleyeceği.",

@@ -23,6 +23,13 @@ export interface AdminSettings {
   proofOfWork: boolean;
 }
 
+export interface McpState {
+  /** Null while the MCP server is off. */
+  createdAt: number | null;
+  /** Only in the answer that made it. */
+  token?: string;
+}
+
 /** The on/off switches the settings POST takes, each a boolean. */
 const SWITCHES = {
   publicAccess: (store: AuthStore, on: boolean) => store.setPublicAccess(on),
@@ -123,6 +130,24 @@ export function adminRouter(
       return;
     }
     res.json(brand.update({ ...(name ? { name: name.name } : {}), ...(hasLogo ? { logo: logo ?? null } : {}) }));
+  });
+
+  router.get("/_g/admin/mcp", requireSession(store), (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ createdAt: store.mcpTokenCreatedAt() } satisfies McpState);
+  });
+
+  // On always makes a new token, since the old one can no longer be shown.
+  router.post("/_g/admin/mcp", sameOrigin, requireSession(store), json, confirm, (req, res) => {
+    const on = (req.body as { enabled?: unknown } | undefined)?.enabled;
+    if (typeof on !== "boolean") {
+      res.status(400).end();
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    const token = on ? store.createMcpToken() : undefined;
+    if (!on) store.removeMcpToken();
+    res.json({ createdAt: store.mcpTokenCreatedAt(), token } satisfies McpState);
   });
 
   return router;

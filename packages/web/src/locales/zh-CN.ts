@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const zhCN: Messages = {
   "nav.browse": "浏览",
   "nav.settings": "设置",
+  "nav.mcp": "MCP",
   "nav.account": "账户",
   "footer.source": "源代码",
   "footer.sourceCode": "源代码 · AGPL-3.0",
@@ -91,6 +92,25 @@ export const zhCN: Messages = {
   "account.saveFailed": "无法保存。",
   "account.passwordFailed": "无法修改密码。",
 
+  "mcp.title": "MCP 服务器",
+  "mcp.lead": "让 Claude、Cursor 等 AI 助手通过此服务器读取网页。",
+  "mcp.token": "访问令牌",
+  "mcp.newToken": "新令牌",
+  "mcp.once": "请立即复制，之后不会再次显示。",
+  "mcp.off": "MCP 服务器已关闭。创建令牌即可开启。",
+  "mcp.on": "MCP 服务器已开启，令牌创建于 {date}。新令牌会取代它。",
+  "mcp.create": "创建令牌",
+  "mcp.renew": "创建新令牌",
+  "mcp.remove": "关闭",
+  "mcp.connect": "连接助手",
+  "mcp.connectHelp": "请将示例中的 TOKEN 换成你自己的令牌。",
+  "mcp.address": "服务器地址",
+  "mcp.otherApps": "Cursor 和其他应用",
+  "mcp.copy": "复制",
+  "mcp.copied": "已复制",
+  "mcp.limits":
+    "任何持有令牌的人都可以通过此服务器读取公开网页。助手不会获得 Cookie 或登录状态，已屏蔽的网站仍会被屏蔽。",
+
   "error.passwordFirst": "请先输入当前密码。",
   "error.wrongPassword": "当前密码错误。忘记了？请在服务器上运行 node reset-admin-password.js。",
   "error.tooManyAttempts": "尝试次数过多。请等待一分钟后重试。",
@@ -119,6 +139,8 @@ export const zhCN: Messages = {
   "error.siteClear": "无法清除网站数据。",
   "error.legacyRemove": "无法移除旧的网站数据。",
   "error.status": "无法加载运行状态。",
+  "error.mcpLoad": "无法加载 MCP 设置。",
+  "error.mcpSave": "无法更改 MCP 设置。",
 
   "settings.title": "设置",
   "settings.lead": "设置 Girici 如何打开和处理你访问的网站。",

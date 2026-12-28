@@ -301,3 +301,43 @@ describe("adminRouter exact paths", () => {
     expect((await post(base, "/_g/account/", body, cookie)).status).toBe(404);
   });
 });
+
+describe("adminRouter MCP", () => {
+  const path = "/_g/admin/mcp";
+
+  it("makes a token once, stores only its hash, and removes it", async () => {
+    const { base, store, cookie } = await withAdmin();
+    const read = async () => (await fetch(`${base}${path}`, { headers: { cookie } })).json();
+    expect(await read()).toEqual({ createdAt: null });
+
+    const made = await post(base, path, { enabled: true, currentPassword: setup.password }, cookie);
+    expect(made.status).toBe(200);
+    expect(made.headers.get("cache-control")).toBe("no-store");
+    const { token, createdAt } = (await made.json()) as { token: string; createdAt: number };
+    expect(token).toMatch(/^girici_mcp_[\w-]{43}$/);
+    expect(store.checkMcpToken(token)).toBe(true);
+    expect(await read()).toEqual({ createdAt });
+
+    const off = await post(base, path, { enabled: false, currentPassword: setup.password }, cookie);
+    expect(await off.json()).toEqual({ createdAt: null });
+    expect(store.checkMcpToken(token)).toBe(false);
+  });
+
+  it("needs a session, the password, our own origin and a boolean", async () => {
+    const { base, store, cookie } = await withAdmin();
+    const body = { enabled: true, currentPassword: setup.password };
+    expect((await fetch(`${base}${path}`)).status).toBe(401);
+    expect((await post(base, path, body)).status).toBe(401);
+    expect((await post(base, path, { enabled: true }, cookie)).status).toBe(403);
+    expect((await post(base, path, body, cookie, "https://evil.test")).status).toBe(403);
+    expect((await post(base, path, { ...body, enabled: "yes" }, cookie)).status).toBe(400);
+    expect(store.mcpTokenCreatedAt()).toBeNull();
+  });
+
+  it("drops the token when the password changes", async () => {
+    const { store } = await withAdmin();
+    const token = store.createMcpToken();
+    store.changePassword(store.admin()!.id, "brand-new-pw");
+    expect(store.checkMcpToken(token)).toBe(false);
+  });
+});

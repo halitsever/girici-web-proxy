@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const ptBR: Messages = {
   "nav.browse": "Navegar",
   "nav.settings": "Configurações",
+  "nav.mcp": "MCP",
   "nav.account": "Conta",
   "footer.source": "Código",
   "footer.sourceCode": "Código-fonte · AGPL-3.0",
@@ -95,6 +96,25 @@ export const ptBR: Messages = {
   "account.saveFailed": "Não foi possível salvar.",
   "account.passwordFailed": "Não foi possível alterar a senha.",
 
+  "mcp.title": "Servidor MCP",
+  "mcp.lead": "Permite que um assistente de IA, como Claude ou Cursor, leia páginas da web por este servidor.",
+  "mcp.token": "Token de acesso",
+  "mcp.newToken": "Novo token",
+  "mcp.once": "Copie agora. Ele não será mostrado de novo.",
+  "mcp.off": "O servidor MCP está desativado. Crie um token para ativá-lo.",
+  "mcp.on": "O servidor MCP está ativado, com um token criado em {date}. Um novo token o substitui.",
+  "mcp.create": "Criar token",
+  "mcp.renew": "Criar novo token",
+  "mcp.remove": "Desativar",
+  "mcp.connect": "Conectar um assistente",
+  "mcp.connectHelp": "Coloque seu próprio token onde os exemplos dizem TOKEN.",
+  "mcp.address": "Endereço do servidor",
+  "mcp.otherApps": "Cursor e outros aplicativos",
+  "mcp.copy": "Copiar",
+  "mcp.copied": "Copiado",
+  "mcp.limits":
+    "Qualquer pessoa com o token pode ler páginas públicas por este servidor. Os assistentes não recebem cookies nem sessões, e os sites bloqueados continuam bloqueados.",
+
   "error.passwordFirst": "Digite primeiro sua senha atual.",
   "error.wrongPassword": "A senha atual está errada. Esqueceu? Execute node reset-admin-password.js no servidor.",
   "error.tooManyAttempts": "Muitas tentativas. Aguarde um minuto e tente novamente.",
@@ -123,6 +143,8 @@ export const ptBR: Messages = {
   "error.siteClear": "Não foi possível limpar os dados de sites.",
   "error.legacyRemove": "Não foi possível remover os dados antigos de sites.",
   "error.status": "Não foi possível carregar o status.",
+  "error.mcpLoad": "Não foi possível carregar as configurações de MCP.",
+  "error.mcpSave": "Não foi possível alterar as configurações de MCP.",
 
   "settings.title": "Configurações",
   "settings.lead": "Como o Girici abre e trata os sites que você visita.",

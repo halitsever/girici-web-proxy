@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const de: Messages = {
   "nav.browse": "Surfen",
   "nav.settings": "Einstellungen",
+  "nav.mcp": "MCP",
   "nav.account": "Konto",
   "footer.source": "Quellcode",
   "footer.sourceCode": "Quellcode · AGPL-3.0",
@@ -97,6 +98,25 @@ export const de: Messages = {
   "account.saveFailed": "Speichern fehlgeschlagen.",
   "account.passwordFailed": "Das Passwort konnte nicht geändert werden.",
 
+  "mcp.title": "MCP-Server",
+  "mcp.lead": "Damit kann ein KI-Assistent wie Claude oder Cursor Webseiten über diesen Server lesen.",
+  "mcp.token": "Zugriffstoken",
+  "mcp.newToken": "Neues Token",
+  "mcp.once": "Jetzt kopieren. Es wird nicht noch einmal angezeigt.",
+  "mcp.off": "Der MCP-Server ist aus. Erstellen Sie ein Token, um ihn einzuschalten.",
+  "mcp.on": "Der MCP-Server ist an, mit einem Token vom {date}. Ein neues Token ersetzt es.",
+  "mcp.create": "Token erstellen",
+  "mcp.renew": "Neues Token erstellen",
+  "mcp.remove": "Ausschalten",
+  "mcp.connect": "Assistenten verbinden",
+  "mcp.connectHelp": "Setzen Sie Ihr eigenes Token dort ein, wo in den Beispielen TOKEN steht.",
+  "mcp.address": "Serveradresse",
+  "mcp.otherApps": "Cursor und andere Apps",
+  "mcp.copy": "Kopieren",
+  "mcp.copied": "Kopiert",
+  "mcp.limits":
+    "Wer das Token hat, kann öffentliche Seiten über diesen Server lesen. Assistenten erhalten weder Cookies noch Anmeldungen, und gesperrte Websites bleiben gesperrt.",
+
   "error.passwordFirst": "Geben Sie zuerst Ihr aktuelles Passwort ein.",
   "error.wrongPassword":
     "Das aktuelle Passwort ist falsch. Vergessen? Führen Sie node reset-admin-password.js auf dem Server aus.",
@@ -127,6 +147,8 @@ export const de: Messages = {
   "error.siteClear": "Die Websitedaten konnten nicht gelöscht werden.",
   "error.legacyRemove": "Die alten Websitedaten konnten nicht entfernt werden.",
   "error.status": "Der Status konnte nicht geladen werden.",
+  "error.mcpLoad": "Die MCP-Einstellungen konnten nicht geladen werden.",
+  "error.mcpSave": "Die MCP-Einstellungen konnten nicht geändert werden.",
 
   "settings.title": "Einstellungen",
   "settings.lead": "Wie Girici die Websites öffnet und behandelt, die Sie besuchen.",

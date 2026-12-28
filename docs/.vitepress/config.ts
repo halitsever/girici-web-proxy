@@ -80,6 +80,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: "Getting started", link: "/guide/getting-started" },
       { text: "How it works", link: "/guide/how-it-works" },
       { text: "Admin and auth", link: "/guide/admin-and-auth" },
+      { text: "MCP server", link: "/guide/mcp" },
       { text: "Configuration", link: "/guide/configuration" },
       { text: "Running with Docker", link: "/guide/docker" },
       { text: "Supported sites", link: "/guide/supported-sites" },

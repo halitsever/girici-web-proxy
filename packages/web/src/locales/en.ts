@@ -4,6 +4,7 @@ import type { PluralForms } from "@girici/engine/shared";
 export const en = {
   "nav.browse": "Browse",
   "nav.settings": "Settings",
+  "nav.mcp": "MCP",
   "nav.account": "Account",
   "footer.source": "Source",
   "footer.sourceCode": "Source code · AGPL-3.0",
@@ -93,6 +94,25 @@ export const en = {
   "account.saveFailed": "Could not save.",
   "account.passwordFailed": "Could not change the password.",
 
+  "mcp.title": "MCP server",
+  "mcp.lead": "Lets an AI assistant, such as Claude or Cursor, read web pages through this server.",
+  "mcp.token": "Access token",
+  "mcp.newToken": "New token",
+  "mcp.once": "Copy it now. It will not be shown again.",
+  "mcp.off": "The MCP server is off. Create a token to turn it on.",
+  "mcp.on": "The MCP server is on, with a token made on {date}. A new token replaces it.",
+  "mcp.create": "Create token",
+  "mcp.renew": "Create new token",
+  "mcp.remove": "Turn off",
+  "mcp.connect": "Connect an assistant",
+  "mcp.connectHelp": "Put your own token where the examples say TOKEN.",
+  "mcp.address": "Server address",
+  "mcp.otherApps": "Cursor and other apps",
+  "mcp.copy": "Copy",
+  "mcp.copied": "Copied",
+  "mcp.limits":
+    "Anyone with the token can read public pages through this server. Assistants get no cookies or sign-ins, and blocked sites stay blocked.",
+
   "error.passwordFirst": "Enter your current password first.",
   "error.wrongPassword": "The current password is wrong. Forgot it? Run node reset-admin-password.js on the server.",
   "error.tooManyAttempts": "Too many attempts. Wait a minute and try again.",
@@ -121,6 +141,8 @@ export const en = {
   "error.siteClear": "Could not clear site data.",
   "error.legacyRemove": "Could not remove the old site data.",
   "error.status": "Could not load the status.",
+  "error.mcpLoad": "Could not load the MCP settings.",
+  "error.mcpSave": "Could not change the MCP settings.",
 
   "settings.title": "Settings",
   "settings.lead": "How Girici opens and handles the sites you visit.",

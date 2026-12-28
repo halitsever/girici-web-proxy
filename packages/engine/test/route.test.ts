@@ -150,6 +150,14 @@ describe("reservedAccess", () => {
     expect(reservedAccess("/metrics", nav, undefined, origin, known)).toBe("deny");
   });
 
+  it("lets nothing in the browser reach the MCP server, and knows its page as the UI's", () => {
+    expect(isGuardedPath("/_g/mcp")).toBe(true);
+    expect(isGuardedPath("/_g/MCP/")).toBe(true);
+    expect(reservedAccess("/_g/mcp", call, ui, origin, known)).toBe("deny");
+    expect(reservedAccess("/_g/admin/mcp", call, ui, origin, known)).toBe("allow");
+    expect(isUiRoute(new URL(`${origin}/mcp`), origin)).toBe(true);
+  });
+
   it("leaves the warning's Continue to the worker's own handler", () => {
     expect(isGuardedPath("/_g/rpc/continue")).toBe(false);
   });
