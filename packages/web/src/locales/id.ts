@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const id: Messages = {
   "nav.browse": "Jelajah",
   "nav.settings": "Pengaturan",
+  "nav.mcp": "MCP",
   "nav.account": "Akun",
   "footer.source": "Sumber",
   "footer.sourceCode": "Kode sumber · AGPL-3.0",
@@ -95,6 +96,25 @@ export const id: Messages = {
   "account.saveFailed": "Tidak dapat menyimpan.",
   "account.passwordFailed": "Tidak dapat mengganti kata sandi.",
 
+  "mcp.title": "Server MCP",
+  "mcp.lead": "Memungkinkan asisten AI, seperti Claude atau Cursor, membaca halaman web lewat server ini.",
+  "mcp.token": "Token akses",
+  "mcp.newToken": "Token baru",
+  "mcp.once": "Salin sekarang. Token ini tidak akan ditampilkan lagi.",
+  "mcp.off": "Server MCP nonaktif. Buat token untuk mengaktifkannya.",
+  "mcp.on": "Server MCP aktif, dengan token yang dibuat pada {date}. Token baru akan menggantikannya.",
+  "mcp.create": "Buat token",
+  "mcp.renew": "Buat token baru",
+  "mcp.remove": "Nonaktifkan",
+  "mcp.connect": "Hubungkan asisten",
+  "mcp.connectHelp": "Ganti TOKEN pada contoh dengan token Anda sendiri.",
+  "mcp.address": "Alamat server",
+  "mcp.otherApps": "Cursor dan aplikasi lain",
+  "mcp.copy": "Salin",
+  "mcp.copied": "Tersalin",
+  "mcp.limits":
+    "Siapa pun yang memiliki token dapat membaca halaman publik lewat server ini. Asisten tidak mendapat cookie atau sesi masuk, dan situs yang diblokir tetap diblokir.",
+
   "error.passwordFirst": "Masukkan kata sandi Anda saat ini terlebih dahulu.",
   "error.wrongPassword": "Kata sandi saat ini salah. Lupa? Jalankan node reset-admin-password.js di server.",
   "error.tooManyAttempts": "Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.",
@@ -123,6 +143,8 @@ export const id: Messages = {
   "error.siteClear": "Tidak dapat menghapus data situs.",
   "error.legacyRemove": "Tidak dapat menghapus data situs lama.",
   "error.status": "Tidak dapat memuat status.",
+  "error.mcpLoad": "Tidak dapat memuat pengaturan MCP.",
+  "error.mcpSave": "Tidak dapat mengubah pengaturan MCP.",
 
   "settings.title": "Pengaturan",
   "settings.lead": "Cara Girici membuka dan menangani situs yang Anda kunjungi.",

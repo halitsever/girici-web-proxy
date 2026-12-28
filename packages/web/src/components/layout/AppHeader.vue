@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { LogIn, Search, SlidersHorizontal, User } from "lucide-vue-next";
+import { MCP_PAGE_PATH } from "@girici/engine/shared";
+import { LogIn, Plug, Search, SlidersHorizontal, User } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { getAuthState } from "@/lib/auth";
@@ -13,9 +14,12 @@ const authed = ref(true);
 const tabs = computed<Array<{ to: string; label: TextKey; icon: typeof Search }>>(() => [
   { to: "/", label: "nav.browse", icon: Search },
   { to: "/settings", label: "nav.settings", icon: SlidersHorizontal },
-  authed.value
-    ? { to: "/account", label: "nav.account", icon: User }
-    : { to: LOGIN_PATH, label: "login.submit", icon: LogIn },
+  ...(authed.value
+    ? ([
+        { to: MCP_PAGE_PATH, label: "nav.mcp", icon: Plug },
+        { to: "/account", label: "nav.account", icon: User },
+      ] as const)
+    : ([{ to: LOGIN_PATH, label: "login.submit", icon: LogIn }] as const)),
 ]);
 
 const nav = ref<HTMLElement | null>(null);
@@ -51,16 +55,16 @@ onBeforeUnmount(() => window.removeEventListener("resize", place));
       <RouterLink to="/" class="brand no-underline">
         <BrandMark />
       </RouterLink>
-      <nav ref="nav" class="relative flex h-full items-stretch gap-1 sm:gap-2">
+      <nav ref="nav" class="relative flex h-full shrink-0 items-stretch gap-1 sm:gap-2">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.to"
           :to="tab.to"
-          class="relative inline-flex items-center gap-2 px-2.5 text-[14px] font-medium no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-ring"
+          class="relative inline-flex flex-col items-center justify-center gap-1 px-1.5 text-[11px] font-medium no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-ring sm:flex-row sm:gap-2 sm:px-2.5 sm:text-[14px]"
           :class="route.path === tab.to ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'"
           :aria-current="route.path === tab.to ? 'page' : undefined"
         >
-          <component :is="tab.icon" class="hidden h-4 w-4 sm:block" />
+          <component :is="tab.icon" class="h-4 w-4" aria-hidden="true" />
           {{ t(tab.label) }}
         </RouterLink>
         <span

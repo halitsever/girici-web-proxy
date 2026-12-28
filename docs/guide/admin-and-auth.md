@@ -38,6 +38,8 @@ is no server-side session table; signing out clears the cookie.
 password and running the reset tool below do the same. This also works when `GIRICI_SESSION_SECRET` fixes the
 signing secret, because Girici stores the time of the last sign-out and refuses sessions issued before it.
 
+Changing or resetting the password also removes the token of the [MCP server](/guide/mcp).
+
 ## Public access
 
 In **Settings**, an admin can turn on **Public access**. While it is on, anyone can browse through the

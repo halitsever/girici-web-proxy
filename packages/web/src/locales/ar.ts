@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const ar: Messages = {
   "nav.browse": "تصفّح",
   "nav.settings": "الإعدادات",
+  "nav.mcp": "MCP",
   "nav.account": "الحساب",
   "footer.source": "المصدر",
   "footer.sourceCode": "الشيفرة المصدرية · AGPL-3.0",
@@ -93,6 +94,25 @@ export const ar: Messages = {
   "account.saveFailed": "تعذّر الحفظ.",
   "account.passwordFailed": "تعذّر تغيير كلمة المرور.",
 
+  "mcp.title": "خادم MCP",
+  "mcp.lead": "يتيح لمساعد ذكاء اصطناعي، مثل Claude أو Cursor، قراءة صفحات الويب عبر هذا الخادم.",
+  "mcp.token": "رمز الوصول",
+  "mcp.newToken": "رمز جديد",
+  "mcp.once": "انسخه الآن، فلن يظهر مرة أخرى.",
+  "mcp.off": "خادم MCP متوقف. أنشئ رمزًا لتشغيله.",
+  "mcp.on": "خادم MCP يعمل. تاريخ إنشاء الرمز: \u2068{date}\u2069. إنشاء رمز جديد يحل محله.",
+  "mcp.create": "إنشاء رمز",
+  "mcp.renew": "إنشاء رمز جديد",
+  "mcp.remove": "إيقاف",
+  "mcp.connect": "ربط مساعد",
+  "mcp.connectHelp": "ضع رمزك الخاص مكان كلمة TOKEN في الأمثلة.",
+  "mcp.address": "عنوان الخادم",
+  "mcp.otherApps": "Cursor وتطبيقات أخرى",
+  "mcp.copy": "نسخ",
+  "mcp.copied": "تم النسخ",
+  "mcp.limits":
+    "يمكن لأي شخص لديه الرمز قراءة الصفحات العامة عبر هذا الخادم. لا يحصل المساعدون على ملفات تعريف الارتباط أو جلسات تسجيل الدخول، وتبقى المواقع المحظورة محظورة.",
+
   "error.passwordFirst": "أدخل كلمة المرور الحالية أولًا.",
   "error.wrongPassword": "كلمة المرور الحالية غير صحيحة. هل نسيتها؟ شغّل الأمر node reset-admin-password.js على الخادم.",
   "error.tooManyAttempts": "محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى.",
@@ -121,6 +141,8 @@ export const ar: Messages = {
   "error.siteClear": "تعذّر مسح بيانات المواقع.",
   "error.legacyRemove": "تعذّرت إزالة بيانات المواقع القديمة.",
   "error.status": "تعذّر تحميل الحالة.",
+  "error.mcpLoad": "تعذّر تحميل إعدادات MCP.",
+  "error.mcpSave": "تعذّر تغيير إعدادات MCP.",
 
   "settings.title": "الإعدادات",
   "settings.lead": "كيف يفتح Girici المواقع التي تزورها وكيف يتعامل معها.",

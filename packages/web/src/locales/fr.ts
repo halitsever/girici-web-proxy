@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const fr: Messages = {
   "nav.browse": "Navigation",
   "nav.settings": "Paramètres",
+  "nav.mcp": "MCP",
   "nav.account": "Compte",
   "footer.source": "Source",
   "footer.sourceCode": "Code source · AGPL-3.0",
@@ -97,6 +98,25 @@ export const fr: Messages = {
   "account.saveFailed": "Impossible d'enregistrer.",
   "account.passwordFailed": "Impossible de changer le mot de passe.",
 
+  "mcp.title": "Serveur MCP",
+  "mcp.lead": "Permet à un assistant IA, comme Claude ou Cursor, de lire des pages web via ce serveur.",
+  "mcp.token": "Jeton d'accès",
+  "mcp.newToken": "Nouveau jeton",
+  "mcp.once": "Copiez-le maintenant. Il ne sera plus affiché.",
+  "mcp.off": "Le serveur MCP est désactivé. Créez un jeton pour l'activer.",
+  "mcp.on": "Le serveur MCP est activé, avec un jeton créé le {date}. Un nouveau jeton le remplace.",
+  "mcp.create": "Créer un jeton",
+  "mcp.renew": "Créer un nouveau jeton",
+  "mcp.remove": "Désactiver",
+  "mcp.connect": "Connecter un assistant",
+  "mcp.connectHelp": "Mettez votre propre jeton là où les exemples indiquent TOKEN.",
+  "mcp.address": "Adresse du serveur",
+  "mcp.otherApps": "Cursor et autres applications",
+  "mcp.copy": "Copier",
+  "mcp.copied": "Copié",
+  "mcp.limits":
+    "Toute personne disposant du jeton peut lire des pages publiques via ce serveur. Les assistants ne reçoivent ni cookies ni sessions, et les sites bloqués le restent.",
+
   "error.passwordFirst": "Saisissez d'abord votre mot de passe actuel.",
   "error.wrongPassword":
     "Le mot de passe actuel est incorrect. Vous l'avez oublié ? Lancez node reset-admin-password.js sur le serveur.",
@@ -126,6 +146,8 @@ export const fr: Messages = {
   "error.siteClear": "Impossible d'effacer les données de site.",
   "error.legacyRemove": "Impossible de supprimer les anciennes données de site.",
   "error.status": "Impossible de charger l'état.",
+  "error.mcpLoad": "Impossible de charger les paramètres MCP.",
+  "error.mcpSave": "Impossible de modifier les paramètres MCP.",
 
   "settings.title": "Paramètres",
   "settings.lead": "La façon dont Girici ouvre et traite les sites que vous visitez.",

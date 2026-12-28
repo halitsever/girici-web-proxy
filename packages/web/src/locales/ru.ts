@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const ru: Messages = {
   "nav.browse": "Обзор",
   "nav.settings": "Настройки",
+  "nav.mcp": "MCP",
   "nav.account": "Аккаунт",
   "footer.source": "Исходники",
   "footer.sourceCode": "Исходный код · AGPL-3.0",
@@ -94,6 +95,25 @@ export const ru: Messages = {
   "account.saveFailed": "Не удалось сохранить.",
   "account.passwordFailed": "Не удалось сменить пароль.",
 
+  "mcp.title": "MCP-сервер",
+  "mcp.lead": "Позволяет ИИ-ассистенту, например Claude или Cursor, читать веб-страницы через этот сервер.",
+  "mcp.token": "Токен доступа",
+  "mcp.newToken": "Новый токен",
+  "mcp.once": "Скопируйте его сейчас. Больше он не появится.",
+  "mcp.off": "MCP-сервер выключен. Создайте токен, чтобы включить его.",
+  "mcp.on": "MCP-сервер включён. Дата создания токена: {date}. Новый токен заменит его.",
+  "mcp.create": "Создать токен",
+  "mcp.renew": "Создать новый токен",
+  "mcp.remove": "Выключить",
+  "mcp.connect": "Подключение ассистента",
+  "mcp.connectHelp": "Подставьте свой токен туда, где в примерах стоит TOKEN.",
+  "mcp.address": "Адрес сервера",
+  "mcp.otherApps": "Cursor и другие приложения",
+  "mcp.copy": "Копировать",
+  "mcp.copied": "Скопировано",
+  "mcp.limits":
+    "Любой, у кого есть токен, может читать общедоступные страницы через этот сервер. Ассистенты не получают файлы cookie и доступ к вашим аккаунтам, а заблокированные сайты остаются заблокированными.",
+
   "error.passwordFirst": "Сначала введите текущий пароль.",
   "error.wrongPassword": "Неверный текущий пароль. Забыли его? Выполните node reset-admin-password.js на сервере.",
   "error.tooManyAttempts": "Слишком много попыток. Подождите минуту и попробуйте снова.",
@@ -122,6 +142,8 @@ export const ru: Messages = {
   "error.siteClear": "Не удалось очистить данные сайтов.",
   "error.legacyRemove": "Не удалось удалить старые данные сайтов.",
   "error.status": "Не удалось загрузить статус.",
+  "error.mcpLoad": "Не удалось загрузить настройки MCP.",
+  "error.mcpSave": "Не удалось изменить настройки MCP.",
 
   "settings.title": "Настройки",
   "settings.lead": "Как Girici открывает и обрабатывает сайты, которые вы посещаете.",

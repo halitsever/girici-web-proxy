@@ -59,6 +59,8 @@ working inside the proxy. The server only checks and relays the traffic.
   Clear one site's data, or all of it, from Settings or the in-page toolbar.
 - **Operator tools.** A blocked sites list, an upstream proxy (HTTP or SOCKS5) for all outgoing traffic, and
   server-side YouTube poTokens.
+- **AI assistants.** A built-in [MCP server](https://projects.halit.org/girici-web-proxy/guide/mcp) lets Claude, Cursor
+  and others read web pages through your server.
 - **Small to run.** One Docker image for amd64 and arm64, with a SQLite file as its only state. Release images are
   signed with cosign and carry provenance and an SBOM.
 

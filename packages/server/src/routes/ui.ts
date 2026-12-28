@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
-import { CHALLENGE_PATH, LOGIN_PATH, SETUP_PATH } from "@girici/engine/shared";
+import { CHALLENGE_PATH, LOGIN_PATH, MCP_PAGE_PATH, SETUP_PATH } from "@girici/engine/shared";
 import express, { Router, type Request, type Response } from "express";
 import { sessionAdmin } from "../auth/gate.ts";
 import type { AuthStore } from "../auth/store.ts";
@@ -11,7 +11,7 @@ import { PERMISSIONS_POLICY, UI_CSP } from "../http/security-headers.ts";
 const REVALIDATED = new Set(["THIRD_PARTY_LICENSES.txt", "icon-192.png", "icon-512.png"]);
 
 // The UI is a single-page app; these client routes all load the same shell.
-const APP_ROUTES = ["/", "/settings", "/account", LOGIN_PATH, SETUP_PATH, CHALLENGE_PATH];
+const APP_ROUTES = ["/", "/settings", "/account", MCP_PAGE_PATH, LOGIN_PATH, SETUP_PATH, CHALLENGE_PATH];
 
 export function uiRouter(webDistDir: string, store: AuthStore, { perMinute = 300 } = {}): Router {
   const router = Router();

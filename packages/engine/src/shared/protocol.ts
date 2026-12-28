@@ -43,6 +43,10 @@ export const CHALLENGE_PATH = "/_g/challenge";
 export const POW_PATH = "/_g/pow";
 /** The shared-link warning posts here; the service worker answers it and the server never sees it. */
 export const CONTINUE_PATH = "/_g/rpc/continue";
+/** The admin's page about the MCP server. */
+export const MCP_PAGE_PATH = "/mcp";
+/** The MCP server itself. AI assistants call it with a token; the worker keeps browsers away from it. */
+export const MCP_PATH = "/_g/mcp";
 /** Outside /_g/, so a proxied page's own /metrics stays the site's; the worker keeps browsers away from ours. */
 export const METRICS_PATH = "/metrics";
 

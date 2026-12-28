@@ -19,6 +19,7 @@ import { engineRouter } from "./routes/engine.ts";
 import { faviconRouter } from "./routes/favicon.ts";
 import { healthRouter } from "./routes/health.ts";
 import { legacyRouter } from "./routes/legacy.ts";
+import { mcpRouter } from "./routes/mcp.ts";
 import { poRouter, type PoTokenSource } from "./routes/pot.ts";
 import { relayRouter, type RelayOptions } from "./routes/relay.ts";
 import { robotsRouter } from "./routes/robots.ts";
@@ -112,6 +113,19 @@ export function createApp({
     root(adminRouter(authStore, blocklist ?? new HostBlocklist([], authStore.blockedHosts()), brand, sites?.domain)),
   );
   if (statusRouter) app.use(root(statusRouter));
+  // Has its own token, so it answers the same on private and public instances.
+  app.use(
+    root(
+      mcpRouter({
+        store: authStore,
+        agent: relay.agent,
+        allowedTestHosts: relay.allowedTestHosts,
+        blocklist: relay.blocklist,
+        siteDomain: relay.siteDomain,
+        observer,
+      }),
+    ),
+  );
   // Ungated: a visitor the browser check refuses must still reach the check.
   if (powRouter) app.use(root(powRouter));
   // First on the data path, so the observer hears every gate's refusal as well as the relay's own answers.

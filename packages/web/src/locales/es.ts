@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const es: Messages = {
   "nav.browse": "Navegar",
   "nav.settings": "Ajustes",
+  "nav.mcp": "MCP",
   "nav.account": "Cuenta",
   "footer.source": "Código",
   "footer.sourceCode": "Código fuente · AGPL-3.0",
@@ -95,6 +96,25 @@ export const es: Messages = {
   "account.saveFailed": "No se pudo guardar.",
   "account.passwordFailed": "No se pudo cambiar la contraseña.",
 
+  "mcp.title": "Servidor MCP",
+  "mcp.lead": "Permite que un asistente de IA, como Claude o Cursor, lea páginas web a través de este servidor.",
+  "mcp.token": "Token de acceso",
+  "mcp.newToken": "Token nuevo",
+  "mcp.once": "Cópialo ahora. No se volverá a mostrar.",
+  "mcp.off": "El servidor MCP está desactivado. Crea un token para activarlo.",
+  "mcp.on": "El servidor MCP está activado, con un token creado el {date}. Un token nuevo lo reemplaza.",
+  "mcp.create": "Crear token",
+  "mcp.renew": "Crear token nuevo",
+  "mcp.remove": "Desactivar",
+  "mcp.connect": "Conectar un asistente",
+  "mcp.connectHelp": "Pon tu propio token donde los ejemplos dicen TOKEN.",
+  "mcp.address": "Dirección del servidor",
+  "mcp.otherApps": "Cursor y otras aplicaciones",
+  "mcp.copy": "Copiar",
+  "mcp.copied": "Copiado",
+  "mcp.limits":
+    "Cualquiera que tenga el token puede leer páginas públicas a través de este servidor. Los asistentes no reciben cookies ni sesiones, y los sitios bloqueados siguen bloqueados.",
+
   "error.passwordFirst": "Escribe primero tu contraseña actual.",
   "error.wrongPassword":
     "La contraseña actual no es correcta. ¿La has olvidado? Ejecuta node reset-admin-password.js en el servidor.",
@@ -124,6 +144,8 @@ export const es: Messages = {
   "error.siteClear": "No se pudieron borrar los datos de sitios.",
   "error.legacyRemove": "No se pudieron eliminar los datos antiguos de sitios.",
   "error.status": "No se pudo cargar el estado.",
+  "error.mcpLoad": "No se pudieron cargar los ajustes de MCP.",
+  "error.mcpSave": "No se pudieron cambiar los ajustes de MCP.",
 
   "settings.title": "Ajustes",
   "settings.lead": "Cómo abre y gestiona Girici los sitios que visitas.",

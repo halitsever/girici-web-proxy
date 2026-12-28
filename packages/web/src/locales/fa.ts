@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const fa: Messages = {
   "nav.browse": "مرور",
   "nav.settings": "تنظیمات",
+  "nav.mcp": "MCP",
   "nav.account": "حساب کاربری",
   "footer.source": "منبع",
   "footer.sourceCode": "کد منبع · AGPL-3.0",
@@ -96,6 +97,25 @@ export const fa: Messages = {
   "account.saveFailed": "ذخیره نشد.",
   "account.passwordFailed": "گذرواژه تغییر نکرد.",
 
+  "mcp.title": "سرور MCP",
+  "mcp.lead": "به یک دستیار هوش مصنوعی مانند Claude یا Cursor امکان می‌دهد صفحه‌های وب را از طریق این سرور بخواند.",
+  "mcp.token": "توکن دسترسی",
+  "mcp.newToken": "توکن جدید",
+  "mcp.once": "همین حالا آن را کپی کنید. دوباره نمایش داده نمی‌شود.",
+  "mcp.off": "سرور MCP خاموش است. برای روشن کردن آن یک توکن بسازید.",
+  "mcp.on": "سرور MCP روشن است. تاریخ ساخت توکن: \u2068{date}\u2069. توکن جدید جای آن را می‌گیرد.",
+  "mcp.create": "ساخت توکن",
+  "mcp.renew": "ساخت توکن جدید",
+  "mcp.remove": "خاموش کردن",
+  "mcp.connect": "اتصال دستیار",
+  "mcp.connectHelp": "در نمونه‌ها به جای TOKEN توکن خودتان را بگذارید.",
+  "mcp.address": "نشانی سرور",
+  "mcp.otherApps": "Cursor و برنامه‌های دیگر",
+  "mcp.copy": "کپی",
+  "mcp.copied": "کپی شد",
+  "mcp.limits":
+    "هر کسی که توکن را داشته باشد می‌تواند صفحه‌های عمومی را از طریق این سرور بخواند. دستیارها به کوکی‌ها و نشست‌های شما دسترسی ندارند و سایت‌های مسدود همچنان مسدود می‌مانند.",
+
   "error.passwordFirst": "ابتدا گذرواژه فعلی خود را وارد کنید.",
   "error.wrongPassword":
     "گذرواژه فعلی نادرست است. آن را فراموش کرده‌اید؟ دستور node reset-admin-password.js را روی سرور اجرا کنید.",
@@ -126,6 +146,8 @@ export const fa: Messages = {
   "error.siteClear": "داده‌های سایت پاک نشد.",
   "error.legacyRemove": "داده‌های قدیمی سایت حذف نشد.",
   "error.status": "وضعیت بارگذاری نشد.",
+  "error.mcpLoad": "تنظیمات MCP بارگذاری نشد.",
+  "error.mcpSave": "تنظیمات MCP تغییر نکرد.",
 
   "settings.title": "تنظیمات",
   "settings.lead": "اینکه Girici سایت‌هایی را که بازدید می‌کنید چگونه باز و مدیریت کند.",

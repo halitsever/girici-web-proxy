@@ -2,6 +2,8 @@ import { decodeUrl, encodeUrl, isReservedPath, PROXY_PREFIX } from "../shared/co
 import {
   CHALLENGE_PATH,
   LOGIN_PATH,
+  MCP_PAGE_PATH,
+  MCP_PATH,
   METRICS_PATH,
   POT_PATH,
   POW_PATH,
@@ -216,11 +218,11 @@ export interface UiClientSet {
   has(id: string): boolean;
 }
 
-const UI_ROUTES = new Set(["/", "/settings", "/account", LOGIN_PATH, SETUP_PATH, CHALLENGE_PATH]);
+const UI_ROUTES = new Set(["/", "/settings", "/account", MCP_PAGE_PATH, LOGIN_PATH, SETUP_PATH, CHALLENGE_PATH]);
 const WORKER_ONLY = new Set([POT_PATH, WS_SEAL_PATH]);
 const ADMIN_PATHS = new Set(["/_g/account", "/_g/logout", LOGIN_PATH, SETUP_PATH, POW_PATH]);
-/** Served to scrapers only; nothing in the browser may reach it. */
-const NO_BROWSER = new Set([METRICS_PATH]);
+/** Served to scrapers and AI assistants only; nothing in the browser may reach them. */
+const NO_BROWSER = new Set([METRICS_PATH, MCP_PATH]);
 const ADMIN_PREFIXES = ["/_g/admin/", "/_g/auth/"];
 
 /** True for an address on one of the UI's own routes. */

@@ -1,4 +1,4 @@
-import { CHALLENGE_PATH } from "@girici/engine/shared";
+import { CHALLENGE_PATH, MCP_PAGE_PATH } from "@girici/engine/shared";
 import { createRouter, createWebHistory } from "vue-router";
 import { getAuthState } from "@/lib/auth";
 
@@ -10,6 +10,12 @@ const router = createRouter({
   routes: [
     { path: "/", name: "browse", component: () => import("@/views/Browse/BrowseView.vue") },
     { path: "/settings", name: "settings", component: () => import("@/views/Settings/SettingsView.vue") },
+    {
+      path: MCP_PAGE_PATH,
+      name: "mcp",
+      component: () => import("@/views/Mcp/McpView.vue"),
+      meta: { auth: true },
+    },
     {
       path: "/account",
       name: "account",

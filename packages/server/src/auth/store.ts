@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import type { LogoType } from "../brand/logo.ts";
+import { digestsMatch, hashMcpToken, newMcpToken } from "./mcp-token.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
 interface AdminRow {
@@ -103,7 +104,10 @@ export class AuthStore {
     this.#prepare("UPDATE admins SET name = ?, email = ? WHERE id = ?").run(name, email, id);
   }
 
-  /** Logs every device out; revocation also covers a fixed GIRICI_SESSION_SECRET, which cannot rotate. */
+  /**
+   * Logs every device out; revocation also covers a fixed GIRICI_SESSION_SECRET, which cannot rotate. The MCP token
+   * goes too, since whoever knew the old password could have made it.
+   */
   changePassword(id: number, password: string): void {
     const { hash, salt } = hashPassword(password);
     // All or nothing: a new password with the old sessions still valid would leave a stolen session alive.
@@ -111,7 +115,29 @@ export class AuthStore {
       this.#prepare("UPDATE admins SET pw_hash = ?, pw_salt = ? WHERE id = ?").run(hash, salt, id);
       this.revokeSessions();
       this.rotateSessionSecret();
+      this.removeMcpToken();
     });
+  }
+
+  /** When the MCP token was made (ms), or null while the MCP server is off; an unreadable value counts as off. */
+  mcpTokenCreatedAt(): number | null {
+    return this.#mcpToken()?.createdAt ?? null;
+  }
+
+  /** Replaces any earlier token. Only its hash is kept, so the caller shows the token once. */
+  createMcpToken(now = Date.now()): string {
+    const token = newMcpToken();
+    this.#setSetting("mcp_token", JSON.stringify({ hash: hashMcpToken(token), createdAt: now }));
+    return token;
+  }
+
+  removeMcpToken(): void {
+    this.#prepare("DELETE FROM settings WHERE key = 'mcp_token'").run();
+  }
+
+  checkMcpToken(given: string): boolean {
+    const stored = this.#mcpToken();
+    return stored !== null && digestsMatch(hashMcpToken(given), stored.hash);
   }
 
   /** Sessions issued before this time (ms) are void. Read on every check, since the reset script writes it. */
@@ -234,6 +260,19 @@ export class AuthStore {
   setBrandLogo(meta: { type: LogoType; sha256: string } | null): void {
     if (meta === null) this.#prepare("DELETE FROM settings WHERE key = 'brand_logo'").run();
     else this.#setSetting("brand_logo", JSON.stringify(meta));
+  }
+
+  #mcpToken(): { hash: string; createdAt: number } | null {
+    const raw = this.#setting("mcp_token");
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as { hash?: unknown; createdAt?: unknown };
+      return typeof parsed.hash === "string" && typeof parsed.createdAt === "number"
+        ? { hash: parsed.hash, createdAt: parsed.createdAt }
+        : null;
+    } catch {
+      return null;
+    }
   }
 
   #prepare(sql: string): StatementSync {

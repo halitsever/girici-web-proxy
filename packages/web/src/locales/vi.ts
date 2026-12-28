@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const vi: Messages = {
   "nav.browse": "Duyệt web",
   "nav.settings": "Cài đặt",
+  "nav.mcp": "MCP",
   "nav.account": "Tài khoản",
   "footer.source": "Mã nguồn",
   "footer.sourceCode": "Mã nguồn · AGPL-3.0",
@@ -93,6 +94,25 @@ export const vi: Messages = {
   "account.saveFailed": "Không thể lưu.",
   "account.passwordFailed": "Không thể đổi mật khẩu.",
 
+  "mcp.title": "Máy chủ MCP",
+  "mcp.lead": "Cho phép trợ lý AI, chẳng hạn Claude hoặc Cursor, đọc trang web qua máy chủ này.",
+  "mcp.token": "Mã truy cập",
+  "mcp.newToken": "Mã mới",
+  "mcp.once": "Hãy sao chép ngay. Mã này sẽ không hiển thị lại.",
+  "mcp.off": "Máy chủ MCP đang tắt. Tạo mã để bật.",
+  "mcp.on": "Máy chủ MCP đang bật, với mã được tạo ngày {date}. Mã mới sẽ thay thế mã này.",
+  "mcp.create": "Tạo mã",
+  "mcp.renew": "Tạo mã mới",
+  "mcp.remove": "Tắt",
+  "mcp.connect": "Kết nối trợ lý",
+  "mcp.connectHelp": "Thay TOKEN trong các ví dụ bằng mã của bạn.",
+  "mcp.address": "Địa chỉ máy chủ",
+  "mcp.otherApps": "Cursor và các ứng dụng khác",
+  "mcp.copy": "Sao chép",
+  "mcp.copied": "Đã sao chép",
+  "mcp.limits":
+    "Bất kỳ ai có mã đều có thể đọc các trang công khai qua máy chủ này. Trợ lý không nhận được cookie hay phiên đăng nhập, và các trang web bị chặn vẫn bị chặn.",
+
   "error.passwordFirst": "Hãy nhập mật khẩu hiện tại trước.",
   "error.wrongPassword":
     "Mật khẩu hiện tại không đúng. Quên mật khẩu? Hãy chạy node reset-admin-password.js trên máy chủ.",
@@ -122,6 +142,8 @@ export const vi: Messages = {
   "error.siteClear": "Không thể xóa dữ liệu trang web.",
   "error.legacyRemove": "Không thể xóa dữ liệu trang web cũ.",
   "error.status": "Không thể tải trạng thái.",
+  "error.mcpLoad": "Không thể tải cài đặt MCP.",
+  "error.mcpSave": "Không thể thay đổi cài đặt MCP.",
 
   "settings.title": "Cài đặt",
   "settings.lead": "Cách Girici mở và xử lý các trang web bạn truy cập.",
