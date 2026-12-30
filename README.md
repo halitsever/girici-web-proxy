@@ -1,15 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="packages/web/src/assets/brand/girici-icon-dark.svg">
-    <img src="packages/web/src/assets/brand/girici-icon.svg" height="120" alt="Girici web proxy logo">
-  </picture>
-<br/>
-<img src="https://halitsever-api.vercel.app/api/repo-title?title=Girici">
+<img src="assets/readme-banner.webp" alt="Girici: self-hosted web proxy and proxy browser" width="100%"/>
 </p>
 
 <p align="center">
-Girici is a self-hosted web proxy for Node.js, written in TypeScript and Vue. A Node.js alternative to php-proxy
-that you run with Docker on your own server.
+Girici is a self-hosted web proxy: a proxy browser that opens websites through your own server.
+It is built with Node.js, TypeScript and Vue, runs with Docker, and is an alternative to php-proxy.
 <br/>
 <br/>
 <img src="https://img.shields.io/github/sponsors/halitsever" alt="GitHub sponsors"/>
