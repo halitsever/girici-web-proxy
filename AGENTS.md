@@ -31,6 +31,6 @@ Girici is a self-hosted web proxy (Node.js server, service worker engine, Vue UI
 - Work on a branch and open a pull request. The owner merges.
 - New text has no emoji. Code comments are short, one line where possible, and explain why.
 - New behavior and bug fixes come with a test that fails before the change.
-- README follows the owner's template. Images served from `halitsever-api.vercel.app` stay byte-for-byte; only the `title=` value of `api/repo-title` and the link around `api/issue` may be corrected.
+- README follows the owner's template. Images served from `halitsever-api.vercel.app` stay byte-for-byte; only the link around `api/issue` may be corrected. `assets/readme-banner.webp` replaces the logo and the `api/repo-title` image, so don't add them back.
 - Leave version numbers alone: semantic-release sets them on `main`, and the owner decides when to merge.
 - Licensed AGPL-3.0-only.
