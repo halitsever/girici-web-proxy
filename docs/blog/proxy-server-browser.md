@@ -74,4 +74,5 @@ Yes. A web proxy fetches the real site itself, so TLS ends on its server and it 
 - [How to create your own web proxy server with Docker](/blog/create-web-proxy-server-docker)
 - [Choosing between proxy.py and a web proxy you open in the browser](/blog/proxypy-alternative)
 - [Which side is the proxy on? Forward and reverse proxies explained](/blog/forward-proxy-vs-reverse-proxy)
+- [Ultraviolet proxy is archived: what to use instead](/blog/ultraviolet-proxy)
 - [All posts](/blog/)

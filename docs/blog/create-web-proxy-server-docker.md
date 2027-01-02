@@ -99,4 +99,5 @@ Girici runs on a service worker, and browsers only allow service workers over HT
 - [Why Cloudflare shows error 1033 for a tunnel, and how to fix it](/blog/cloudflare-tunnel-error-1033)
 - [A free public web proxy, or one you run yourself?](/blog/free-online-web-proxy-vs-self-hosted)
 - [Server-side request forgery in a web proxy: what to block and where](/blog/ssrf-web-proxy)
+- [Ultraviolet proxy is archived: what to use instead](/blog/ultraviolet-proxy)
 - [All posts](/blog/)
