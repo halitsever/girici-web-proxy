@@ -1,15 +1,15 @@
 ---
-title: "Is Proxyium Safe? What It Logs, and 6 Proxyium Alternatives"
+title: "Proxyium Alternatives: 6 Free Web Proxies and a Self-Hosted One"
 titleTemplate: false
-description: "Proxyium is free, but it can read what you open and its policy mentions 60-day logs. What that means, and six free alternatives compared by what they log."
-headline: "Is Proxyium safe? 6 Proxyium alternatives, and what each one logs"
+description: "Proxyium alternatives checked on their own pages: ProxySite, CroxyProxy, BlockAway, hide.me, ProxFree and 4everproxy, what each logs, and a self-hosted one."
+headline: "Proxyium alternatives, and what each one logs"
 date: "2026-11-28"
 updated: "2026-12-24"
 keyword: "proxyium alternative"
 faq: [{"q": "Is Proxyium safe?", "a": "It is fine for opening a public page you would not mind the operator seeing. It is not a place to sign in: like any web proxy, it can read the pages, passwords and cookies that pass through it, and its privacy policy describes logs with your IP address."}, {"q": "What is a good Proxyium alternative?", "a": "ProxySite, CroxyProxy, BlockAway, hide.me's free proxy, ProxFree and 4everproxy all work the same way as Proxyium. They differ in server locations and in what their privacy policies say they log. If you want an operator you know, run your own web proxy, such as Girici."}, {"q": "Is Proxyium free?", "a": "Its home page says it is absolutely free and offers servers in Poland/France, the United States and Singapore."}, {"q": "Does Proxyium keep logs?", "a": "Its privacy policy says its log files record IP addresses, browser type, ISP and timestamps, and that it aims to keep what law enforcement inquiries need for 60 days from the date of access."}, {"q": "Can a web proxy operator see my passwords?", "a": "Yes, any web proxy can. It fetches the site on its own server, so it can read what you type, including passwords and cookies."}]
 ---
 
-# Is Proxyium safe? 6 Proxyium alternatives, and what each one logs
+# Proxyium alternatives, and what each one logs
 
 <p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time>, updated <time datetime="2026-12-24">24 December 2026</time></p>
 
